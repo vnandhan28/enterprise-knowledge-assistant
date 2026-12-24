@@ -20,9 +20,19 @@ LOGS_DIR = ROOT / "logs"  # git-ignored
 # The roles a user can have. Every document lists which of these may read it.
 ROLES = ["hr", "it", "support", "finance"]
 
+# Search
+EMBED_MODEL = "BAAI/bge-small-en-v1.5"  # small English model, runs on the CPU
+CHUNK_SIZE = 1000  # largest chunk, in characters
+TOP_K = 4  # how many chunks are given to the model
+MIN_SCORE = 0.55  # below this similarity, a chunk is ignored. First guess, tuned in step 5.
+
 # Local model, served by Ollama on this machine
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434")
 LOCAL_MODEL = os.getenv("LOCAL_MODEL", "qwen2.5:1.5b")
+
+MODEL_TIMEOUT = 180  # seconds
+CONTEXT_TOKENS = 4096  # how much text the model can hold
+MAX_ANSWER_TOKENS = 300
 
 # The one reply used both when nothing is found and when access is denied,
 # so a user cannot tell that a hidden document exists.

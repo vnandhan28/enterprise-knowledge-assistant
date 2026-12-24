@@ -32,3 +32,15 @@ Each entry: options, choice, reason, evidence.
 - **Old policy versions** are separate files with their own `doc_id`, so an answer can cite the exact version.
   The old files do not say they are out of date, as in many real companies. Only the new version says it.
 - **The planted attack** is an HTML comment in IT-011: invisible on a rendered page, but visible to a model.
+
+## 5. Basic RAG (step 2)
+
+- **Embedding model:** `BAAI/bge-small-en-v1.5`. Options were other small models in `fastembed`. It is the
+  smallest of the well-known English ones (67 MB), has an MIT licence and runs on the CPU.
+- **Chunks:** split by heading, at most 1,000 characters. Long tables repeat their header row in each part.
+- **Sources:** the model must reply as JSON, and code checks that every cited `doc_id` was retrieved.
+  A reply with missing or wrong sources becomes the standard "couldn't find" reply.
+- **Saying "not found":** the model writes `NOT FOUND` as its answer. A separate `found: true/false` field was
+  tried first and dropped: the model often gave the right answer and source, then set the field to false.
+  On 10 informal questions this went from 5 right (flag first) and 4 right (flag last) to 7 right (no flag).
+- **Known failures:** old policy versions used instead of new ones (2 of 10), wrong table row (1 of 10).

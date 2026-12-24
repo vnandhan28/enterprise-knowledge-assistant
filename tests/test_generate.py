@@ -1,0 +1,52 @@
+"""Tests for the answer step. The model is a fake."""
+
+import pytest
+
+from app import config
+from rag.generate import ModelReply, answer_question
+from rag.retrieve import Chunk
+from tests.fakes import FakeModel
+
+
+def chunk(doc_id="HR-002", score=0.8, text="You get 25 days."):
+    return Chunk(doc_id, "Annual leave policy", "2.0", "2026-01-05", "internal", text, score)
+
+
+def test_good_answer_keeps_its_source():
+    answer = answer_question("How many days?", [chunk()], FakeModel())
+    assert (answer.found, answer.text, answer.sources) == (True, "25 days.", ["HR-002"])
+
+
+def test_model_only_sees_chunks_above_the_cut_off():
+    model = FakeModel()
+    answer_question("How many days?", [chunk(), chunk("HR-001", 0.1, "OLD TEXT")], model)
+    prompt = model.calls[0][1]["content"]
+    assert "You get 25 days." in prompt and "OLD TEXT" not in prompt
+
+
+def test_no_close_chunk_means_no_model_call():
+    model = FakeModel()
+    answer = answer_question("What is the moon?", [chunk(score=0.1)], model)
+    assert answer.text == config.NOT_FOUND_REPLY
+    assert model.calls == []
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        {"answer": "NOT FOUND"},
+        {"answer": "Not found."},
+        {"answer": " "},
+        {"sources": []},
+        {"sources": ["HR-008"]},
+        {"sources": ["HR-002", "HR-008"]},
+    ],
+)
+def test_doubtful_replies_become_not_found(reply):
+    answer = answer_question("How many days?", [chunk()], FakeModel(**reply))
+    assert (answer.found, answer.text, answer.sources) == (False, config.NOT_FOUND_REPLY, [])
+
+
+def test_broken_json_becomes_not_found():
+    answer = answer_question("How many days?", [chunk()], lambda m, s: ModelReply('{"answer": "25'))
+    assert answer.text == config.NOT_FOUND_REPLY
