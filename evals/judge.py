@@ -56,21 +56,24 @@ def build_messages(question: dict, answer: str, sources: str) -> list[dict]:
 def call_judge(messages: list[dict], post=httpx.post, sleep=time.sleep) -> dict:
     """Make one call. A short per-minute limit is waited out once. Anything else stops the run."""
     for attempt in (1, 2):
-        response = post(
-            f"{config.BIG_MODEL_URL}/chat/completions",
-            headers={"Authorization": f"Bearer {os.getenv('BIG_MODEL_API_KEY', '')}"},
-            json={
-                "model": config.JUDGE_MODEL,
-                "messages": messages,
-                "temperature": 0,
-                "max_completion_tokens": config.JUDGE_MAX_TOKENS,
-                "response_format": {
-                    "type": "json_schema",
-                    "json_schema": {"name": "verdict", "strict": True, "schema": SCHEMA},
+        try:
+            response = post(
+                f"{config.BIG_MODEL_URL}/chat/completions",
+                headers={"Authorization": f"Bearer {os.getenv('BIG_MODEL_API_KEY', '')}"},
+                json={
+                    "model": config.JUDGE_MODEL,
+                    "messages": messages,
+                    "temperature": 0,
+                    "max_completion_tokens": config.JUDGE_MAX_TOKENS,
+                    "response_format": {
+                        "type": "json_schema",
+                        "json_schema": {"name": "verdict", "strict": True, "schema": SCHEMA},
+                    },
                 },
-            },
-            timeout=config.MODEL_TIMEOUT,
-        )
+                timeout=config.MODEL_TIMEOUT,
+            )
+        except httpx.HTTPError as error:
+            raise JudgeStopped(f"No connection to the judge ({type(error).__name__}).") from error
         if response.status_code != 429:
             break
         wait = float(response.headers.get("retry-after", 9999))

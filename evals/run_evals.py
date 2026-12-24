@@ -7,6 +7,7 @@ A stopped run continues where it left off. Only dev questions are used, unless -
 """
 
 import argparse
+import ctypes
 import hashlib
 import json
 import random
@@ -48,6 +49,13 @@ def current_settings(split: str, chunks_in_index: int) -> dict:
         "prompt_hash": short_hash(generate.INSTRUCTIONS),
         "questions_hash": short_hash(QUESTIONS_FILE.read_text(encoding="utf-8")),
     }
+
+
+def keep_awake() -> None:
+    """Ask Windows not to sleep while this program runs. It ends by itself when the program ends."""
+    if sys.platform == "win32":
+        continuous, system, display = 0x80000000, 0x1, 0x2
+        ctypes.windll.kernel32.SetThreadExecutionState(continuous | system | display)
 
 
 def read_rows(file) -> list[dict]:
@@ -186,6 +194,7 @@ def main() -> int:
     questions, docs = load_questions(split), load_docs()
     if not all(question["approved"] for question in questions):
         sys.exit("Some questions are not approved yet.")
+    keep_awake()
     index = open_index()
     settings = current_settings(split, index.count())
     folder = config.RESULTS_DIR / args.name

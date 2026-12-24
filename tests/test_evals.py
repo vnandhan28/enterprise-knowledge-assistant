@@ -2,6 +2,7 @@
 
 import json
 
+import httpx
 import pytest
 
 from evals import metrics, run_evals
@@ -54,6 +55,14 @@ def test_short_limit_is_waited_out_once():
 def test_judge_stops_instead_of_looping(answers):
     with pytest.raises(JudgeStopped):
         call_judge([], post=replies(*answers), sleep=lambda seconds: None)
+
+
+def test_judge_stops_when_there_is_no_connection():
+    def no_connection(*args, **kwargs):
+        raise httpx.ConnectError("offline")
+
+    with pytest.raises(JudgeStopped):
+        call_judge([], post=no_connection)
 
 
 def test_same_answer_is_judged_once_even_after_a_restart(tmp_path):
