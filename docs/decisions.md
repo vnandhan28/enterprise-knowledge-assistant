@@ -53,3 +53,39 @@ Each entry: options, choice, reason, evidence.
 - **Logs** hold time, role, cited doc_ids, model, speed and tokens. Questions and answers are never saved,
   because they can contain restricted text.
 - **The API and page listen on 127.0.0.1 only**, so other computers cannot reach them.
+
+## 7. Free API for the bigger model and the judge (step 4)
+
+- **Options:** Groq, Google Gemini, Cerebras, Mistral. Official pages were read on 2026-12-24.
+- **Choice:** Groq's free tier, approved by the user. `gpt-oss-120b` is the bigger model and `qwen3.8-27b` is
+  the judge, so no model judges its own answers.
+- **Why Groq:** its [terms](https://console.groq.com/docs/legal/services-agreement) do not allow training on our
+  data without permission, and its [limits](https://console.groq.com/docs/rate-limits) are published: 10 requests
+  a minute, 100 a day, 8K tokens a minute and 200K a day, for each model.
+- **Why not the others:** Gemini's free tier [uses our data](https://aistudio.google.com/docs/terms) to improve
+  products. Cerebras [needs a payment method](https://inference-docs.cerebras.ai/support/rate-limits). Mistral's
+  free mode has [no API use](https://docs.mistral.ai/deployment/laplateforme/tier/).
+- **Risks:** no official statement on the UAE was found. The judge is a preview model, so it may be removed, and it
+  is from the same family as the small model, which could bias it. 30 hand-scored answers will check it.
+
+Rules set by the user:
+- Never add a card or upgrade the plan.
+- Use the same judge for every run. If Groq removes it, stop and tell the user.
+- When a daily limit is reached: save progress, update `progress.md`, notify the user. No retry loop.
+- Step 5 compares setups with code scores only. The judge is used on the best two.
+- Questions with restricted text stay on the local model, even in the "always big" test. Report how many.
+
+Estimated use. Prompts were measured on the dev questions (about 700 tokens on average, 1,000 at most, assuming
+3.5 characters per token). About 600 tokens per reply, including reasoning, is a guess until the first real calls.
+
+| Step | `gpt-oss-120b` answers | Tokens | Judge calls (at most) |
+|---|---|---|---|
+| 4 baseline | 0 | 0 | 31 |
+| 5 best two setups | 0 | 0 | 62 |
+| 7 routing, dev | about 32 | about 42K | 124 |
+| 8 Kaggle, dev | 0 | 0 | 93 |
+| 9 final, test | 48 to 60 | about 62K to 78K | 384 |
+
+The big model's answers are saved once and reused for always big, random and routed, because the question, chunks
+and prompt are the same. Of the 40 dev questions, 7 retrieve restricted text that the user may read, so they stay
+local, and 1 finds nothing. This was measured with the current search and a simulated permission filter.

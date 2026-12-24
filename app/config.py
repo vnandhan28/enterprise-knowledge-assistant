@@ -44,6 +44,12 @@ MIN_SCORE = 0.55  # below this similarity, a chunk is ignored. First guess, tune
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434")
 LOCAL_MODEL = os.getenv("LOCAL_MODEL", "qwen2.5:1.5b")
 
+# Bigger model and judge, on Groq's free tier. The key is BIG_MODEL_API_KEY in .env.
+# Never add a card or upgrade. Use the same judge for every run: if it is removed, stop and ask.
+BIG_MODEL_URL = "https://api.groq.com/openai/v1"
+BIG_MODEL = "openai/gpt-oss-120b"
+JUDGE_MODEL = "qwen/qwen3.8-27b"
+
 MODEL_TIMEOUT = 180  # seconds
 CONTEXT_TOKENS = 4096  # how much text the model can hold
 MAX_ANSWER_TOKENS = 300

@@ -1,9 +1,9 @@
 # Progress (session handover)
 
-**Current step:** 4, evals. All 100 questions are approved. The scoring rules are in `evals/metrics.py`.
-**Waiting for the user:** approval of the free API (recommended: Groq, compared on 2026-12-24).
-**Next action:** after approval, record it in `docs/decisions.md`, explain how to put the key in `.env`,
-then write `run_evals.py`. No evals before that.
+**Current step:** 4, evals. Questions approved, scoring rules done, Groq free tier approved.
+**Waiting for the user:** to put the Groq key in `.env` as `BIG_MODEL_API_KEY`.
+**Next action:** test the key with one small call (never print it), then write `run_evals.py`, dev only.
+**Groq rules:** see decision 7. Same judge always, no card, and stop, save and notify at a daily limit.
 
 ## Done
 - 0 Setup, 1 Documents (81 files), 2 Basic RAG, 3 API, demo login and web page
