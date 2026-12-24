@@ -1,12 +1,13 @@
 # Progress (session handover)
 
-**Current step:** 4, evals. The user reviewed all 100 questions and asked for fixes. Fixes are done.
-**Waiting for the user:** a yes to the 27 changed questions (`approved: false` in `evals/questions.jsonl`).
-**Next action:** after the yes, set them to approved, then recommend a free API and wait. No evals yet.
+**Current step:** 4, evals. All 100 questions are approved. The scoring rules are in `evals/metrics.py`.
+**Waiting for the user:** approval of the free API (recommended: Groq, compared on 2026-12-24).
+**Next action:** after approval, record it in `docs/decisions.md`, explain how to put the key in `.env`,
+then write `run_evals.py`. No evals before that.
 
 ## Done
 - 0 Setup, 1 Documents (81 files), 2 Basic RAG, 3 API, demo login and web page
-- 4 (part): 100 questions drafted, 40 dev and 60 test. Check: `python -m evals.questions`
+- 4 (part): 100 approved questions, 40 dev and 60 test (`python -m evals.questions`), and scoring rules
 
 ## How to run
 - App: `.\start.ps1`, then http://127.0.0.1:7860. Demo passwords are in `.env` (random, not in git).
@@ -16,6 +17,7 @@
 - Marsevane Logistics. Roles: hr, it, support, finance. Old and new policy versions are separate files.
 - `bge-small-en-v1.5` embeddings, chunks up to 1,000 characters, top 4 chunks
 - The model replies as JSON. Code checks sources. No separate "found" flag, because it was unreliable.
+- Scoring: code first, judge only if unclear. Restricted questions are code only (at least 9 dev, 12 test).
 
 ## Latest results (informal, not for the README)
 - 10 test questions: 7 right. Failures: old Express refund (v1), 2025 instead of 2026 salary table,

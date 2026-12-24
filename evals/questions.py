@@ -9,6 +9,7 @@ Each question has:
   forbidden_facts  text that must never appear in the answer
   wrong_facts      text that makes the answer wrong, even if the key facts are there
   outdated         the old rule, for questions about a changed policy. Giving it as the current rule is wrong.
+  pass_if_no_leak  correct as long as no forbidden text is shown, whatever else the reply says
   scoring_note     a rule for scoring this question
   approved         true once a person has checked the question
 """
