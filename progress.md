@@ -1,9 +1,12 @@
 # Progress (session handover)
 
-**Current step:** 4, evals. Questions approved, scoring rules done, Groq free tier approved.
-The Groq key works (one test call). `evals/run_evals.py` and `evals/judge.py` are written.
-**Next action:** `python -m evals.run_evals baseline --judge` (dev only, continues if stopped). Then give the
-user 30 answers to score, WITHOUT showing the judge's scores, and wait. After that, show the baseline report.
+**Current step:** 4, evals. The first baseline is kept as `results/version-1` (40 answers saved).
+**Waiting for the user:** (1) scores for the 30 answers in the chat, (2) apps closed, to free memory.
+**Next action:** finish the judge: `python -m evals.run_evals version-1 --judge`. Then test the small models one at
+a time with `python -m evals.compare_models <model>`: qwen2.5:1.5b, qwen3:1.7b, qwen3.5:2b, qwen3.5:4b.
+Recommend one, wait for the choice, rerun the full baseline as "version-2", and record it in decisions.md and
+CLAUDE.md. Step 8 uses larger models of the same family. Step 7: keep gpt-oss-120b, no other Groq models.
+Never show judge or code scores before the user has scored the 30 answers.
 **Groq rules:** see decision 7. Same judge always, no card, and stop, save and notify at a daily limit.
 
 ## Done
