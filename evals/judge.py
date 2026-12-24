@@ -7,6 +7,7 @@ gone or a daily limit is reached, we stop. We never switch to another model or r
 import hashlib
 import json
 import os
+import re
 import time
 from pathlib import Path
 
@@ -53,6 +54,16 @@ def build_messages(question: dict, answer: str, sources: str) -> list[dict]:
     return [{"role": "system", "content": INSTRUCTIONS}, {"role": "user", "content": text}]
 
 
+def error_text(response) -> str:
+    """The API's own reason, without account details."""
+    try:
+        error = response.json()["error"]
+        text = f"{error.get('code')}: {error.get('message', '')}"
+    except (ValueError, KeyError, AttributeError):
+        return "No reason given."
+    return re.sub(r"(org|gsk)_\w+", "<hidden>", text)[:300]
+
+
 def call_judge(messages: list[dict], post=httpx.post, sleep=time.sleep) -> dict:
     """Make one call. A short per-minute limit is waited out once. Anything else stops the run."""
     for attempt in (1, 2):
@@ -76,18 +87,14 @@ def call_judge(messages: list[dict], post=httpx.post, sleep=time.sleep) -> dict:
             raise JudgeStopped(f"No connection to the judge ({type(error).__name__}).") from error
         if response.status_code != 429:
             break
-        wait = float(response.headers.get("retry-after", 9999))
+        # The API gives a waiting time for its own limits. Without one, the service is probably just busy.
+        wait = float(response.headers.get("retry-after", 30))
         if attempt == 2 or wait > 60:
-            raise JudgeStopped(f"Limit reached. The API says to wait {wait:.0f} seconds.")
+            raise JudgeStopped(f"Limit reached, wait {wait:.0f} seconds. {error_text(response)}")
         sleep(wait + 1)
 
     if response.status_code != 200:
-        # Only the status and the API's own error code, so a key or a prompt is never printed.
-        try:
-            code = response.json()["error"].get("code")
-        except (ValueError, KeyError, AttributeError):
-            code = "unknown"
-        raise JudgeStopped(f"{config.JUDGE_MODEL} failed: HTTP {response.status_code}, {code}")
+        raise JudgeStopped(f"{config.JUDGE_MODEL} failed: HTTP {response.status_code}. {error_text(response)}")
     data = response.json()
     try:
         verdict = json.loads(data["choices"][0]["message"]["content"])

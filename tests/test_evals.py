@@ -47,7 +47,7 @@ def test_short_limit_is_waited_out_once():
     "answers",
     [
         [Reply(429, headers={"retry-after": "900"})],  # daily limit: stop at once
-        [Reply(429)],  # no waiting time given
+        [Reply(429)] * 2,  # no waiting time given: try once more, then stop
         [Reply(429, headers={"retry-after": "5"})] * 2,  # still limited after one wait
         [Reply(404, {"error": {"code": "model_not_found"}})],  # the judge was removed
     ],
@@ -55,6 +55,14 @@ def test_short_limit_is_waited_out_once():
 def test_judge_stops_instead_of_looping(answers):
     with pytest.raises(JudgeStopped):
         call_judge([], post=replies(*answers), sleep=lambda seconds: None)
+
+
+def test_account_details_are_hidden_in_errors():
+    reply = Reply(400, {"error": {"code": "bad", "message": "org_abc123 used gsk_secret"}})
+    with pytest.raises(JudgeStopped) as error:
+        call_judge([], post=replies(reply))
+    assert "bad" in str(error.value)
+    assert "abc123" not in str(error.value) and "secret" not in str(error.value)
 
 
 def test_judge_stops_when_there_is_no_connection():
