@@ -99,7 +99,7 @@ Arabic, fine-tuning, multi-agent systems, Kafka, Kubernetes and React. Suggest t
 
 Update this list at the end of each step. Also update `progress.md` (short handover notes). Read it first in a new session.
 
-- [ ] 0 Setup
+- [x] 0 Setup
 - [ ] 1 Documents
 - [ ] 2 Basic RAG
 - [ ] 3 API and UI

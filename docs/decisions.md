@@ -15,3 +15,11 @@ Each entry: options, choice, reason, evidence.
 - **Choice:** pin the direct packages in `requirements.txt`
 - **Reason:** the file stays short enough to explain line by line
 - **Weakness:** indirect packages can still change between installs. A full lock file would fix this.
+
+## 3. Local model to start with (step 0)
+
+- **Options:** `qwen2.5:1.5b`, or a smaller one such as `qwen2.5:0.5b`
+- **Choice:** keep `qwen2.5:1.5b`
+- **Reason:** it fits in RAM and is fast enough for short prompts. A smaller model would likely make more mistakes.
+- **Evidence:** one informal run each on 2026-12-24: about 1.1-1.4 GB RAM, 20-27 tokens/s. A 1,541-token
+  prompt took 13.1 s and got a wrong answer, so prompts must stay short. Step 4 will measure quality properly.
