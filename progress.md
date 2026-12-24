@@ -1,8 +1,9 @@
 # Progress (session handover)
 
 **Current step:** 4, evals. Questions approved, scoring rules done, Groq free tier approved.
-**Waiting for the user:** to put the Groq key in `.env` as `BIG_MODEL_API_KEY`.
-**Next action:** test the key with one small call (never print it), then write `run_evals.py`, dev only.
+The Groq key works (one test call). `evals/run_evals.py` and `evals/judge.py` are written.
+**Next action:** `python -m evals.run_evals baseline --judge` (dev only, continues if stopped). Then give the
+user 30 answers to score, WITHOUT showing the judge's scores, and wait. After that, show the baseline report.
 **Groq rules:** see decision 7. Same judge always, no card, and stop, save and notify at a daily limit.
 
 ## Done

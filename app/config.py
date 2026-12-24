@@ -49,6 +49,8 @@ LOCAL_MODEL = os.getenv("LOCAL_MODEL", "qwen2.5:1.5b")
 BIG_MODEL_URL = "https://api.groq.com/openai/v1"
 BIG_MODEL = "openai/gpt-oss-120b"
 JUDGE_MODEL = "qwen/qwen3.8-27b"
+JUDGE_MAX_TOKENS = 2000  # includes the judge's thinking
+JUDGE_PAUSE = 20  # seconds between calls, to stay under 8K tokens a minute
 
 MODEL_TIMEOUT = 180  # seconds
 CONTEXT_TOKENS = 4096  # how much text the model can hold

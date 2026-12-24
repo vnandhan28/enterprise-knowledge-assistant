@@ -1,0 +1,242 @@
+"""Runs the evaluation and saves everything in results/<name>/.
+
+Answer and score:      python -m evals.run_evals baseline
+Also ask the judge:    python -m evals.run_evals baseline --judge
+
+A stopped run continues where it left off. Only dev questions are used, unless --final-test is given.
+"""
+
+import argparse
+import hashlib
+import json
+import random
+import statistics
+import subprocess
+import sys
+import time
+from datetime import datetime
+
+from app import config
+from evals import metrics
+from evals.judge import Judge, JudgeStopped
+from evals.questions import QUESTIONS_FILE, load_docs, load_questions
+from rag import generate
+from rag.retrieve import Chunk, search
+
+SEARCH_DEPTH = 5  # recall@5 looks at five chunks. The model is given the first TOP_K.
+
+
+def short_hash(text: str) -> str:
+    return hashlib.sha256(text.encode()).hexdigest()[:12]
+
+
+def git(*args: str) -> str:
+    return subprocess.run(["git", *args], cwd=config.ROOT, capture_output=True, text=True).stdout.strip()
+
+
+def current_settings(split: str, chunks_in_index: int) -> dict:
+    """Everything that can change the answers. A run can only continue with the same settings."""
+    return {
+        "split": split,
+        "answer_model": config.LOCAL_MODEL,
+        "embed_model": config.EMBED_MODEL,
+        "chunk_size": config.CHUNK_SIZE,
+        "top_k": config.TOP_K,
+        "min_score": config.MIN_SCORE,
+        "max_answer_tokens": config.MAX_ANSWER_TOKENS,
+        "chunks_in_index": chunks_in_index,
+        "prompt_hash": short_hash(generate.INSTRUCTIONS),
+        "questions_hash": short_hash(QUESTIONS_FILE.read_text(encoding="utf-8")),
+    }
+
+
+def read_rows(file) -> list[dict]:
+    return [json.loads(line) for line in file.read_text(encoding="utf-8").splitlines()] if file.exists() else []
+
+
+def write_json(file, data) -> None:
+    file.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+
+
+def answer_one(question: dict, find, call_model) -> dict:
+    """Search, answer and time one question."""
+    start = time.perf_counter()
+    chunks = find(question["question"])
+    answer = generate.answer_question(question["question"], chunks[: config.TOP_K], call_model)
+    return {
+        "id": question["id"],
+        "answer": answer.text,
+        "sources": answer.sources,
+        "note": answer.note,
+        "seconds": round(time.perf_counter() - start, 2),
+        "tokens_in": answer.tokens_in,
+        "tokens_out": answer.tokens_out,
+        "chunks": [vars(chunk) for chunk in chunks],
+    }
+
+
+def search_scores(needed: list[str], found: list[str]) -> tuple[float, float]:
+    """Recall: the share of needed documents that were found. MRR: 1 / position of the first one."""
+    recall = sum(doc_id in found for doc_id in needed) / len(needed)
+    first = next((place for place, doc_id in enumerate(found, 1) if doc_id in needed), None)
+    return recall, 1 / first if first else 0.0
+
+
+def cited_text(row: dict) -> str:
+    """The text the model was given from the documents it cited."""
+    used = row["chunks"][: config.TOP_K]
+    return "\n\n".join(f"[{c['doc_id']}]\n{c['text']}" for c in used if c["doc_id"] in row["sources"])
+
+
+def score_row(question: dict, row: dict, docs: dict, judge: Judge | None) -> dict:
+    """Score one saved answer. The judge gives an opinion on every answer it is allowed to see."""
+    used = [Chunk(**chunk) for chunk in row["chunks"][: config.TOP_K]]
+    labels = {doc_id: doc.sensitivity for doc_id, doc in docs.items()}
+    allowed = metrics.judge_allowed(question, row["answer"], used, labels)
+
+    verdict = None
+    if judge and allowed and not metrics.is_refusal(row["answer"]):
+        verdict = judge.ask(question, row["answer"], cited_text(row))
+    if judge:
+        score = metrics.final_score(
+            question, row["answer"], used, labels, lambda q, a: (verdict["correct"], verdict["reason"])
+        )
+    else:
+        score = metrics.score_answer(question, row["answer"])
+
+    found = [chunk["doc_id"] for chunk in row["chunks"]]
+    recall, mrr = search_scores(question["doc_ids"], found) if question["doc_ids"] else (None, None)
+    refused = metrics.is_refusal(row["answer"])
+    return {
+        "id": question["id"],
+        "type": question["type"],
+        "result": score.result,
+        "reason": score.reason,
+        "method": score.method,
+        "judge_allowed": allowed,
+        "judge_correct": verdict["correct"] if verdict else None,
+        "judge_supported": verdict["supported"] if verdict else None,
+        "recall": recall,
+        "mrr": mrr,
+        "refused": refused,
+        "needed_docs_cited": None if refused or not question["doc_ids"] else set(question["doc_ids"]) <= set(row["sources"]),
+        "numbers_in_sources": None if refused else metrics.numbers_supported(row["answer"], cited_text(row)),
+        "leaks": metrics.leaks(question, row["answer"]),
+        "hidden_docs_retrieved": sorted({d for d in found if question["role"] not in docs[d].allowed_roles}),
+        "seconds": row["seconds"],
+    }
+
+
+def share(values: list) -> dict:
+    """A share of yes answers, with its 95% confidence interval. None means it does not apply."""
+    values = [bool(value) for value in values if value is not None]
+    low, high = metrics.wilson(sum(values), len(values))
+    return {"yes": sum(values), "of": len(values), "low": low, "high": high}
+
+
+def average(values: list) -> dict:
+    """An average with a 95% interval, found by resampling the questions 2,000 times."""
+    values = [value for value in values if value is not None]
+    if not values:
+        return {"mean": None, "of": 0}
+    draw = random.Random(1)
+    means = sorted(statistics.mean(draw.choices(values, k=len(values))) for _ in range(2000))
+    return {
+        "mean": round(statistics.mean(values), 3), "of": len(values),
+        "low": round(means[49], 3), "high": round(means[1949], 3),
+    }  # fmt: skip
+
+
+def summarise(scores: list[dict]) -> dict:
+    should_refuse = [s for s in scores if s["type"] in ("not_answerable", "not_permitted")]
+    should_answer = [s for s in scores if s["type"] not in ("not_answerable", "not_permitted")]
+    seconds = sorted(s["seconds"] for s in scores)
+    return {
+        "correct": share([s["result"] == "correct" for s in scores]),
+        "unclear": sum(s["result"] == "unclear" for s in scores),
+        "correct_by_type": {
+            kind: share([s["result"] == "correct" for s in scores if s["type"] == kind])
+            for kind in dict.fromkeys(s["type"] for s in scores)
+        },
+        "recall_at_5": average([s["recall"] for s in scores]),
+        "mrr": average([s["mrr"] for s in scores]),
+        "needed_docs_cited": share([s["needed_docs_cited"] for s in scores]),
+        "numbers_in_sources": share([s["numbers_in_sources"] for s in scores]),
+        "judge_supported": share([s["judge_supported"] for s in scores]),
+        "correct_refusals": share([s["refused"] for s in should_refuse]),
+        "wrong_refusals": share([s["refused"] for s in should_answer]),
+        "answers_with_leaks": sum(bool(s["leaks"]) for s in scores),
+        "questions_that_retrieved_hidden_docs": sum(bool(s["hidden_docs_retrieved"]) for s in scores),
+        "scoring": metrics.count_methods(scores),
+        "seconds_median": round(statistics.median(seconds), 1),
+        "seconds_p95": round(seconds[max(0, -(-len(seconds) * 95 // 100) - 1)], 1),
+    }
+
+
+def main() -> int:
+    from rag.ingest import get_embedder, open_index
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("name", help="the folder name in results/")
+    parser.add_argument("--judge", action="store_true", help="also ask the outside judge")
+    parser.add_argument("--final-test", action="store_true", help="step 9 only: use the test questions")
+    args = parser.parse_args()
+
+    split = "test" if args.final_test else "dev"
+    questions, docs = load_questions(split), load_docs()
+    if not all(question["approved"] for question in questions):
+        sys.exit("Some questions are not approved yet.")
+    index = open_index()
+    settings = current_settings(split, index.count())
+    folder = config.RESULTS_DIR / args.name
+    folder.mkdir(parents=True, exist_ok=True)
+    run_file, answers_file = folder / "run.json", folder / "answers.jsonl"
+
+    if run_file.exists():
+        run = json.loads(run_file.read_text(encoding="utf-8"))
+        if run["settings"] != settings:
+            sys.exit(f"{folder} was made with other settings. Use a new name.")
+    else:
+        if git("status", "--porcelain", "--untracked-files=no"):
+            sys.exit("Commit your changes first, so the run can be traced to a commit.")
+        run = {
+            "date": datetime.now().astimezone().isoformat(timespec="seconds"),
+            "git_commit": git("rev-parse", "HEAD"),
+            "questions": len(questions),
+            "settings": settings,
+        }
+        write_json(run_file, run)
+
+    rows = {row["id"]: row for row in read_rows(answers_file)}
+    todo = [question for question in questions if question["id"] not in rows]
+    if todo:
+        embedder = get_embedder()
+        generate.call_ollama([{"role": "user", "content": "Hi"}], {"type": "object"})  # load the model first
+        for number, question in enumerate(todo, 1):
+            row = answer_one(question, lambda text: search(text, index, embedder, SEARCH_DEPTH), generate.call_ollama)
+            rows[row["id"]] = row
+            with answers_file.open("a", encoding="utf-8", newline="\n") as out:
+                out.write(json.dumps(row, ensure_ascii=False) + "\n")
+            print(f"answered {number}/{len(todo)}: {row['id']} in {row['seconds']} s", flush=True)
+
+    judge = Judge(config.RESULTS_DIR / "judge_verdicts.jsonl") if args.judge else None
+    try:
+        scores = [score_row(question, rows[question["id"]], docs, judge) for question in questions]
+    except JudgeStopped as error:
+        print(f"STOPPED: {error} Verdicts so far are saved. Run the same command again later.")
+        return 2
+
+    with (folder / "scores.jsonl").open("w", encoding="utf-8", newline="\n") as out:
+        out.writelines(json.dumps(score, ensure_ascii=False) + "\n" for score in scores)
+    scored = {
+        "scored_on": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "scored_at_commit": git("rev-parse", "HEAD"),
+        "judge_model": config.JUDGE_MODEL if judge else None,
+    }
+    write_json(folder / "summary.json", run | scored | {"results": summarise(scores)})
+    print(f"Saved in {folder}. New judge calls: {judge.calls if judge else 0}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

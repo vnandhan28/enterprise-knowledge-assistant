@@ -50,9 +50,12 @@ def find_phrase(text: str, phrase: str) -> list[re.Match]:
 def says(answer: str, fact: str) -> bool:
     """True if the answer gives the fact and does not reject it. 'a|b' means either form is fine."""
     text = normalise(answer)
+    if "no" in fact.split("|") and re.match(r"\s*no\b(?! \w)", text):
+        return True
     return any(
         not re.search(REJECTED, text[: match.start()])
         for phrase in fact.split("|")
+        if phrase != "no"  # only counts as the opening word: "no more than" is not the answer "no"
         for match in find_phrase(answer, phrase)
     )
 
@@ -157,3 +160,20 @@ def count_methods(rows: list[dict]) -> dict[str, int]:
         "scored_by_judge": sum(row["method"] == "judge" for row in rows),
         "code_only_because_restricted": sum(not row["judge_allowed"] for row in rows),
     }
+
+
+def numbers_supported(answer: str, sources: str) -> bool | None:
+    """Is every number in the answer also in the cited text? None if the answer has no numbers."""
+    numbers = re.findall(r"(?<![\w.,-])\d+(?:[.,:]\d+)*(?!\w)", normalise(answer))
+    return all(find_phrase(sources, number) for number in numbers) if numbers else None
+
+
+def wilson(yes: int, total: int) -> tuple[float, float] | tuple[None, None]:
+    """95% confidence interval for a share (Wilson score interval, suited to small samples)."""
+    if not total:
+        return None, None
+    z, p = 1.96, yes / total
+    middle = p + z * z / (2 * total)
+    spread = z * ((p * (1 - p) + z * z / (4 * total)) / total) ** 0.5
+    bottom = 1 + z * z / total
+    return round(max(0.0, (middle - spread) / bottom), 3), round(min(1.0, (middle + spread) / bottom), 3)
