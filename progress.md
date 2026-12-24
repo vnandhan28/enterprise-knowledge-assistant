@@ -1,8 +1,8 @@
 # Progress (session handover)
 
-**Current step:** 4, evals. **Waiting for the user:** review of the 100 questions, in batches of 10.
-**Next action:** show the next batch from `evals/review.md`, apply corrections, set `approved` to true for
-approved ones. No eval may run until all 100 are approved. Approved so far: 0 of 100.
+**Current step:** 4, evals. The user reviewed all 100 questions and asked for fixes. Fixes are done.
+**Waiting for the user:** a yes to the 27 changed questions (`approved: false` in `evals/questions.jsonl`).
+**Next action:** after the yes, set them to approved, then recommend a free API and wait. No evals yet.
 
 ## Done
 - 0 Setup, 1 Documents (81 files), 2 Basic RAG, 3 API, demo login and web page
