@@ -1,7 +1,7 @@
 """Runs the evaluation and saves everything in results/<name>/.
 
-Answer and score:      python -m evals.run_evals baseline
-Also ask the judge:    python -m evals.run_evals baseline --judge
+Answer and score:      python -m evals.run_evals version-1
+Also ask the judge:    python -m evals.run_evals version-1 --judge
 
 A stopped run continues where it left off. Only dev questions are used, unless --final-test is given.
 """

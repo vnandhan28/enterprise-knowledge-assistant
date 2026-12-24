@@ -43,17 +43,21 @@ class Answer:
     note: str = ""  # why there was no answer. For us, never shown to the user.
 
 
-def call_ollama(messages: list[dict], schema: dict) -> ModelReply:
+def call_ollama(messages: list[dict], schema: dict, model: str = config.LOCAL_MODEL) -> ModelReply:
     """Send the messages to the local model. The schema forces it to reply as JSON."""
     response = httpx.post(
         f"{config.OLLAMA_URL}/api/chat",
         json={
-            "model": config.LOCAL_MODEL,
+            "model": model,
+            "think": False,  # newer models think first by default, which is slow on a CPU
             "messages": messages,
             "format": schema,
             "stream": False,
             "options": {
                 "temperature": 0,
+                # Set here because some models come with their own values for these.
+                "presence_penalty": 0,
+                "repeat_penalty": 1,
                 "seed": 1,
                 "num_ctx": config.CONTEXT_TOKENS,
                 "num_predict": config.MAX_ANSWER_TOKENS,
@@ -65,7 +69,7 @@ def call_ollama(messages: list[dict], schema: dict) -> ModelReply:
     data = response.json()
     return ModelReply(
         text=data["message"]["content"],
-        model=config.LOCAL_MODEL,
+        model=model,
         tokens_in=data.get("prompt_eval_count", 0),
         tokens_out=data.get("eval_count", 0),
     )
