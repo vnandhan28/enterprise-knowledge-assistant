@@ -115,7 +115,7 @@ Update this list at the end of each step. Also update `progress.md` (short hando
 - [x] 0 Setup
 - [x] 1 Documents
 - [x] 2 Basic RAG
-- [ ] 3 API and UI
+- [x] 3 API and UI
 - [ ] 4 Evals
 - [ ] 5 Better search
 - [ ] 6 Access control

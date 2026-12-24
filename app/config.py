@@ -20,6 +20,20 @@ LOGS_DIR = ROOT / "logs"  # git-ignored
 # The roles a user can have. Every document lists which of these may read it.
 ROLES = ["hr", "it", "support", "finance"]
 
+# API, page and demo login
+API_HOST = "127.0.0.1"  # only reachable from this computer
+API_PORT = 8000
+UI_PORT = 7860
+SESSION_MINUTES = 60
+MAX_QUESTION_LENGTH = 500  # characters
+DEMO_USERS = {"hr": "hr", "it": "it", "support": "support", "finance": "finance"}  # user name: role
+
+
+def demo_password(username: str) -> str:
+    """Read the password of a demo user from .env. Empty means the user cannot log in."""
+    return os.getenv(f"DEMO_PASSWORD_{username.upper()}", "")
+
+
 # Search
 EMBED_MODEL = "BAAI/bge-small-en-v1.5"  # small English model, runs on the CPU
 CHUNK_SIZE = 1000  # largest chunk, in characters

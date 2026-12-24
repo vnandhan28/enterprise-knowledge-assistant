@@ -3,7 +3,8 @@
 A prototype assistant that answers employees' questions from company documents, shows its sources, and
 only uses documents the employee's role may read. The company and all its documents are fictional.
 
-**Status:** setup only. No search or answers yet.
+**Status:** in progress. You can log in and ask questions. Access control is **not finished**: until step 6,
+every user can get answers from every document.
 
 It is being built to show four things: RAG (finding relevant documents and answering from them),
 evaluation, access control, and cost-aware model routing.
@@ -15,9 +16,28 @@ Needs Python 3.12, Git and [Ollama](https://ollama.com).
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-Copy-Item .env.example .env
+Copy-Item .env.example .env      # then open .env and choose a password for each demo user
 ollama pull qwen2.5:1.5b
-.\.venv\Scripts\python.exe -m pytest
+```
+
+## Run
+
+```powershell
+.\start.ps1
+```
+
+Open http://127.0.0.1:7860 and log in as `hr`, `it`, `support` or `finance`. The first question is slow
+because the models have to load.
+
+**The login is a demo, not production security.** Passwords are plain text in `.env`, sessions are kept in
+memory, and there is no limit on wrong attempts. The server does decide the role from the login.
+
+Other commands:
+
+```powershell
+.\.venv\Scripts\python.exe -m rag.generate "How many days of annual leave do I get?"   # ask without the page
+.\.venv\Scripts\python.exe -m rag.documents   # check the documents
+.\.venv\Scripts\python.exe -m pytest          # run the tests
 ```
 
 ## License

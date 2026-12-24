@@ -44,3 +44,12 @@ Each entry: options, choice, reason, evidence.
   tried first and dropped: the model often gave the right answer and source, then set the field to false.
   On 10 informal questions this went from 5 right (flag first) and 4 right (flag last) to 7 right (no flag).
 - **Known failures:** old policy versions used instead of new ones (2 of 10), wrong table row (1 of 10).
+
+## 6. Demo login and logs (step 3)
+
+- **Options for sessions:** signed tokens (JWT), or random tokens kept in the server's memory
+- **Choice:** random tokens in memory. They need no extra package and are easy to explain and cancel.
+  The cost: a restart logs everyone out, and it only works with one server process.
+- **Logs** hold time, role, cited doc_ids, model, speed and tokens. Questions and answers are never saved,
+  because they can contain restricted text.
+- **The API and page listen on 127.0.0.1 only**, so other computers cannot reach them.
