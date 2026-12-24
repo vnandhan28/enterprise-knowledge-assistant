@@ -33,7 +33,8 @@
 - No permission filter until step 6. The page says "Not yet secured".
 - Only about 0.5 GB RAM is free with Chrome open. Never load two models.
 - Step 1 also asks the user to read 10 documents. Not confirmed yet.
-- No GitHub remote. Ask before any push.
+- GitHub: private repo `vnandhan28/enterprise-knowledge-assistant`. Ask the user before EVERY push.
+  Commit IDs changed on 2026-12-24, see `docs/commit_map.md`. No attribution lines in commits.
 
 ## Session habits
 - End background tasks with `~/.claude/hooks/notify.ps1`, and notify at stop points.
