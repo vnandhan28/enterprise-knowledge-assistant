@@ -8,16 +8,29 @@ RAG, evaluation, access control, and cost-aware model routing.
 
 ## How to work with me
 
-- Use brief, simple language. Explain a technical term the first time you use it.
-- Build one step at a time. I paste the steps from `PROMPTS.md`. Do not start the next step early.
-- Before coding a step: say what you will build and which files change, in a few lines. Then build it.
-- After each step, tell me:
-  1. what now works
-  2. the exact PowerShell commands to check it myself
-  3. what is weak or unfinished
-  4. three interview questions this step could raise, with short answers
-- I must be able to explain every file. Prefer simple, readable code over clever code.
-- If a choice costs money, weakens security or changes this plan, ask me first.
+- Use brief, simple language. Prefer simple, readable code.
+- Focus only on completing the project. No interview questions or interview notes.
+- Run the steps in PROMPTS.md in order without waiting for me to paste them. Before each step, reread
+  CLAUDE.md, progress.md and that step.
+- Finish a step before starting the next: its "Done when" check passes, tests pass and work is
+  committed. If a check still fails after three real attempts, stop and tell me. Never skip or weaken
+  a check to keep moving.
+- After each step, update progress.md, give a short summary, then continue.
+- progress.md is the session handover. Keep it under 40 lines: current step, what is done, key
+  decisions, latest results, known problems, next action. Replace old details, don't pile them up.
+
+Stop points: send me a notification, say exactly what you need, and WAIT for my reply. Never answer,
+approve or guess for me, even in auto mode.
+1. Step 4, question review: this matters most, because wrong questions make all the results wrong.
+   Show me the 100 questions in batches of 10, each with the expected answer and the exact source text
+   that proves it. Mark any you are unsure about. Ask me to approve or correct each batch. Do not run
+   any evals until I have approved all 100.
+2. Step 4, free API: recommend one, wait for my approval, then tell me how to put the key in .env
+   myself. I will not paste the key in chat.
+3. Step 4, answer scoring: give me 30 answers to score, without showing me the judge's scores first.
+4. Steps 8 and 9: ask before pushing to GitHub, then give me the Kaggle steps and wait for the results.
+5. Step 10: ask before the final push and release, then ask me to record the demo.
+6. Any time something costs money, weakens security, deletes my files or changes the plan.
 
 ## My machine
 
@@ -43,7 +56,7 @@ Answer:  Gradio -> FastAPI -> identify user -> filtered search -> gateway -> ans
 | Embeddings | A small English model through `fastembed` (avoids installing PyTorch) |
 | Keyword search | BM25 |
 | Local model | Ollama, `qwen2.5:1.5b` to start |
-| Bigger model | A free API tier, chosen in step 7 |
+| Bigger model | A free API tier, chosen in step 4 |
 | Gateway | LiteLLM as a Python library, plus our own routing rules |
 | Tests | pytest |
 
@@ -59,7 +72,7 @@ evals/        questions.jsonl, run_evals.py, metrics.py
 data/docs/    fictional company documents
 results/      evaluation outputs, committed to git
 kaggle/       GPU scripts and requirements-kaggle.txt
-docs/         decisions.md, interview-notes.md
+docs/         decisions.md
 tests/
 ```
 

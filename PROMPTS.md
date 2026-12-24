@@ -5,12 +5,10 @@
 1. Install **Git**, **Python 3.12**, **VS Code**, the **Claude Code** extension and **Ollama**.
 2. Create an empty folder called `enterprise-knowledge-assistant` and open it in VS Code.
 3. Put `CLAUDE.md` and `PROMPTS.md` in that folder. Claude Code reads `CLAUDE.md` automatically.
-4. Paste the prompts below **one at a time**.
 
 **For every step**
 - Run the check commands yourself before moving on.
 - If something fails, paste the full error and say: *"Find the cause first, then fix it."*
-- Start a new chat, or type `/clear`, between steps. `CLAUDE.md` keeps the plan.
 
 ---
 
@@ -122,10 +120,13 @@ After I approve them:
    - refusals: correct "couldn't find" replies, and wrong refusals
    - security: number of restricted leaks
    - speed: median and p95 (95% of answers were faster than this)
-5. Use plain code for scoring wherever possible. If a model has to judge an answer, use a different and
+5. Compare the current free API tiers for a bigger model: limits, data use policy, and whether a card is
+   needed. Recommend one and wait for my approval. I will put the key in .env myself. The judge below
+   and the gateway in step 7 both use it.
+6. Use plain code for scoring wherever possible. If a model has to judge an answer, use a different and
    stronger model than the one being tested. I will hand-score 30 answers so we can report how often
    the judge agrees with me.
-6. Add 95% confidence intervals, and save every run in results/.
+7. Add 95% confidence intervals, and save every run in results/.
 
 Run the baseline on dev only. Show the scores by question type and the five worst failures.
 ```
@@ -184,19 +185,17 @@ Remove the "not yet secured" note once all tests pass.
 ```
 Step 7: gateway and cost routing.
 
-1. Compare the current free API tiers for a bigger model: limits, data use policy, and whether a card is
-   needed. Recommend one and wait for my approval. I will put the key in .env myself.
-2. Build the gateway with LiteLLM:
+1. Build the gateway with LiteLLM, using the free API chosen in step 4:
    - restricted chunks go to the local model only, with no exceptions
    - timeout, limited retries, and a fallback model that respects the same rule
    - a cache that includes permissions and the index version in its key
    - tokens, latency and estimated cost logged for every call
-3. Start with a simple, explainable router based on search confidence, number of documents needed and
+2. Start with a simple, explainable router based on search confidence, number of documents needed and
    question type. Set its limits using dev questions only.
-4. Compare on dev: always small, always big, random routing and our router. Random routing must send the
+3. Compare on dev: always small, always big, random routing and our router. Random routing must send the
    same share of questions to the big model as ours does. Show quality, speed and estimated cost.
-5. Test the failures: API down, rate limit reached, Ollama stopped.
-6. Add a simple usage page in Gradio: cost, speed, cache hits and share of calls per model.
+4. Test the failures: API down, rate limit reached, Ollama stopped.
+5. Add a simple usage page in Gradio: cost, speed, cache hits and share of calls per model.
 
 If our router does not beat random routing, tell me plainly and show why.
 ```
@@ -262,9 +261,8 @@ Step 10: release.
 3. Clone the repo into a new folder and follow the README exactly. Fix anything that breaks.
 4. Give me a two-minute demo script: a normal question, HR vs IT on salaries, an "I don't know" case,
    the usage page and the results table.
-5. Finish docs/interview-notes.md with the 15 most likely questions and honest answers based on our code.
-6. Write three resume bullets and a short LinkedIn post, using only numbers from results/.
-7. Suggest a repo description and topics, then ask me before you push and create release v1.0.
+5. Write three resume bullets and a short LinkedIn post, using only numbers from results/.
+6. Suggest a repo description and topics, then ask me before you push and create release v1.0.
 ```
 
 **Done when:** the repo runs from a fresh clone, tests pass on GitHub and the demo is recorded.
