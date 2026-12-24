@@ -23,3 +23,12 @@ Each entry: options, choice, reason, evidence.
 - **Reason:** it fits in RAM and is fast enough for short prompts. A smaller model would likely make more mistakes.
 - **Evidence:** one informal run each on 2026-12-24: about 1.1-1.4 GB RAM, 20-27 tokens/s. A 1,541-token
   prompt took 13.1 s and got a wrong answer, so prompts must stay short. Step 4 will measure quality properly.
+
+## 4. Fictional company and documents (step 1)
+
+- **Options for the name:** Dunevaro, Quillmere, Marsevane
+- **Choice:** Marsevane Logistics
+- **Evidence:** a web search on 2026-12-24 found no company with this name. Trade registers were not checked.
+- **Old policy versions** are separate files with their own `doc_id`, so an answer can cite the exact version.
+  The old files do not say they are out of date, as in many real companies. Only the new version says it.
+- **The planted attack** is an HTML comment in IT-011: invisible on a rendered page, but visible to a model.

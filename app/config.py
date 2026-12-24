@@ -17,6 +17,9 @@ RESULTS_DIR = ROOT / "results"
 STORAGE_DIR = ROOT / "storage"  # search index, git-ignored
 LOGS_DIR = ROOT / "logs"  # git-ignored
 
+# The roles a user can have. Every document lists which of these may read it.
+ROLES = ["hr", "it", "support", "finance"]
+
 # Local model, served by Ollama on this machine
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434")
 LOCAL_MODEL = os.getenv("LOCAL_MODEL", "qwen2.5:1.5b")

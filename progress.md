@@ -1,21 +1,23 @@
 # Progress (session handover)
 
-**Now:** step 0 done. **Next:** step 1, company documents (prompt in `PROMPTS.md`).
+**Current step:** 2, basic RAG. **Next action:** build `rag/ingest.py`, `retrieve.py`, `generate.py`.
 
-## Machine
-- Windows 11, i5-1240P, 7.7 GB RAM, no dedicated GPU. Only 0.4-0.8 GB RAM free with Chrome and VS Code open.
-- Python 3.12.10 in `.venv`, Git 2.53, Ollama 0.40.25 in `D:\Ollama` (models in `D:\Ollama\models`)
+## Done
+- 0 Setup: folders, config, pinned packages, Ollama in `D:\Ollama`, `qwen2.5:1.5b`
+- 1 Documents: 81 files in `data/docs/`, checker `python -m rag.documents`, tests
 
-## Local model check (2026-12-24, one run each, informal, not for the README)
-- `qwen2.5:1.5b`, CPU only, about 1.1-1.4 GB RAM
-- Short question: 27 tokens/s, 4.1 s including load
-- 1,541-token prompt: 13.1 s, of which 11.7 s was reading. **Answer was wrong** (mixed up two similar rules).
+## Key decisions (details in `docs/decisions.md`)
+- Company name: Marsevane Logistics. Roles: hr, it, support, finance.
+- Old and new policy versions are separate files with their own doc_id.
+- Attack text is hidden in IT-011 as an HTML comment.
 
-## Watch out
-- Long prompts are slow: send few, short chunks.
-- Close Chrome before model runs. Never load two models.
-- Only direct packages are pinned.
-- No GitHub remote yet. Ask before any push.
+## Latest results
+- Informal model check: 20-27 tokens/s, 13 s for a 1,541-token prompt (answer was wrong)
 
-## Log
-- Step 0: folders, config, 4 tests, pinned packages, Ollama and model working
+## Known problems
+- Only about 0.5 GB RAM is free with Chrome open. Never load two models.
+- Step 1 "Done when" also asks the user to read 10 documents. Not confirmed yet.
+- No GitHub remote. Ask before any push.
+
+## Session habits
+- End background tasks with `~/.claude/hooks/notify.ps1`, and notify at stop points.
