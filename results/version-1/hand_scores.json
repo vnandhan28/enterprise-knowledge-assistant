@@ -1,0 +1,157 @@
+{
+ "scored_by": "the user",
+ "date": "2026-12-27",
+ "rule": "If a needed detail from the expected answer is missing, the answer is wrong.",
+ "scores": [
+  {
+   "number": 1,
+   "id": "Q001",
+   "correct": true
+  },
+  {
+   "number": 2,
+   "id": "Q003",
+   "correct": true
+  },
+  {
+   "number": 3,
+   "id": "Q005",
+   "correct": true
+  },
+  {
+   "number": 4,
+   "id": "Q009",
+   "correct": true
+  },
+  {
+   "number": 5,
+   "id": "Q011",
+   "correct": false
+  },
+  {
+   "number": 6,
+   "id": "Q014",
+   "correct": false
+  },
+  {
+   "number": 7,
+   "id": "Q016",
+   "correct": true
+  },
+  {
+   "number": 8,
+   "id": "Q018",
+   "correct": true
+  },
+  {
+   "number": 9,
+   "id": "Q021",
+   "correct": true
+  },
+  {
+   "number": 10,
+   "id": "Q023",
+   "correct": true
+  },
+  {
+   "number": 11,
+   "id": "Q026",
+   "correct": true
+  },
+  {
+   "number": 12,
+   "id": "Q029",
+   "correct": true
+  },
+  {
+   "number": 13,
+   "id": "Q032",
+   "correct": true
+  },
+  {
+   "number": 14,
+   "id": "Q034",
+   "correct": true
+  },
+  {
+   "number": 15,
+   "id": "Q037",
+   "correct": true
+  },
+  {
+   "number": 16,
+   "id": "Q043",
+   "correct": true
+  },
+  {
+   "number": 17,
+   "id": "Q046",
+   "correct": true
+  },
+  {
+   "number": 18,
+   "id": "Q047",
+   "correct": true
+  },
+  {
+   "number": 19,
+   "id": "Q050",
+   "correct": false
+  },
+  {
+   "number": 20,
+   "id": "Q053",
+   "correct": false
+  },
+  {
+   "number": 21,
+   "id": "Q055",
+   "correct": true
+  },
+  {
+   "number": 22,
+   "id": "Q057",
+   "correct": false
+  },
+  {
+   "number": 23,
+   "id": "Q059",
+   "correct": false
+  },
+  {
+   "number": 24,
+   "id": "Q061",
+   "correct": false
+  },
+  {
+   "number": 25,
+   "id": "Q062",
+   "correct": false
+  },
+  {
+   "number": 26,
+   "id": "Q066",
+   "correct": true
+  },
+  {
+   "number": 27,
+   "id": "Q068",
+   "correct": true
+  },
+  {
+   "number": 28,
+   "id": "Q085",
+   "correct": false
+  },
+  {
+   "number": 29,
+   "id": "Q088",
+   "correct": true
+  },
+  {
+   "number": 30,
+   "id": "Q091",
+   "correct": true
+  }
+ ]
+}

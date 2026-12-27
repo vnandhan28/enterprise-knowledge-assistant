@@ -1,13 +1,12 @@
 # Progress (session handover)
 
-**Current step:** 4, evals. Paused by the user on 2026-12-24. Nothing is running.
-**Judge:** 11 of 23 verdicts saved, last one Q032, next Q034. All 40 version 1 answers are saved.
-**Downloads:** qwen2.5:1.5b, qwen3:1.7b and qwen3.5:2b are finished. qwen3.5:4b is partly downloaded.
-**Waiting for the user:** (1) scores for the 30 answers in `results/version-1/hand_scoring_sheet.md`,
-(2) Chrome, ChatGPT and Steam closed before the model test. Show no judge or code scores before (1).
+**Current step:** 4, evals. Version 1 is answered, judged (23 of 23) and hand-scored (30 answers).
+**Hand scores:** `results/version-1/hand_scores.json`. The user's rule: a missing needed detail is wrong.
+The judge agrees on 21 of 23. The code does not fully follow the rule, because some key facts are incomplete.
+**Waiting for the user:** (1) decisions on the scoring rule and on scores 21, 29 and 30, (2) apps closed.
 **Next action, in this order:**
-1. Ask for both. Meanwhile run `python -m evals.run_evals version-1 --judge` and `ollama pull qwen3.5:4b`.
-2. With both finished, run `python -m evals.compare_models <model>` for each model, one at a time.
+1. Change no scoring before the user answers. Then fix the rule, rescore version 1 and rerun the judge.
+2. Run `python -m evals.compare_models <model>` for each of the four small models, one at a time.
 3. Recommend one, say why each version 1 answer was wrong (search or model), and wait for the choice.
 4. Rerun the full baseline as `version-2`. Record it in decisions.md and CLAUDE.md. Step 8 uses that family.
 **Rules:** decision 7 for Groq. Step 7 keeps gpt-oss-120b, with no other Groq models.
@@ -22,12 +21,12 @@
 
 ## Key decisions (details in `docs/decisions.md`)
 - Marsevane Logistics. Roles: hr, it, support, finance. Old and new policy versions are separate files.
-- `bge-small-en-v1.5` embeddings, chunks up to 1,000 characters, top 4 chunks
+- `bge-small-en-v1.5`, chunks up to 1,000 characters, top 4 chunks
 - The model replies as JSON. Code checks sources. No separate "found" flag, because it was unreliable.
 - Scoring: code first, judge only if unclear. Restricted questions are code only (at least 9 dev, 12 test).
 
 ## Latest results
-- None to report yet: version 1 is not fully scored.
+- Version 1 first scoring is in `results/version-1/summary.json`. It will change with the new rule.
 
 ## Known problems
 - No permission filter until step 6. The page says "Not yet secured".
