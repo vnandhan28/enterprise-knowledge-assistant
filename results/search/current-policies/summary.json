@@ -22,7 +22,11 @@
   },
   "free_before_gb": 1.7,
   "lowest_free_gb": 0.92,
-  "judge_model": null,
+  "scored_on": "2026-12-28T00:26:53+04:00",
+  "scored_at_commit": "bcbaeb21c6875a87c3ac93b83644b778823b0da4",
+  "scoring_questions_hash": "b3ed32554205",
+  "judge_model": "qwen/qwen3.8-27b",
+  "judge_prompt_hash": "658026f3fc32",
   "results": {
     "correct": {
       "yes": 28,
@@ -30,7 +34,7 @@
       "low": 0.546,
       "high": 0.819
     },
-    "unclear": 5,
+    "unclear": 0,
     "correct_by_type": {
       "simple": {
         "yes": 10,
@@ -100,10 +104,10 @@
       "high": 0.993
     },
     "judge_supported": {
-      "yes": 0,
-      "of": 0,
-      "low": null,
-      "high": null
+      "yes": 21,
+      "of": 23,
+      "low": 0.732,
+      "high": 0.976
     },
     "correct_refusals": {
       "yes": 6,
@@ -120,8 +124,8 @@
     "answers_with_leaks": 3,
     "questions_that_retrieved_hidden_docs": 18,
     "scoring": {
-      "scored_by_code": 40,
-      "scored_by_judge": 0,
+      "scored_by_code": 37,
+      "scored_by_judge": 3,
       "code_only_because_restricted": 12
     },
     "seconds_median": 5.3,

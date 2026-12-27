@@ -40,12 +40,12 @@ CHUNK_SIZE = 1000  # largest chunk, in characters
 JOIN_SECTIONS = False  # True: short neighbouring sections share a chunk, up to CHUNK_SIZE
 TABLE_SENTENCES = False  # True: each table row becomes a sentence with its column names
 SEARCH_MODE = "vector"  # "vector" (meaning), "keyword" (BM25) or "hybrid" (both)
-CURRENT_ONLY = False  # True: leave out old policy versions, unless the question asks for them
+CURRENT_ONLY = True  # leave out old policy versions, unless the question asks for them (step 5)
 RERANK = False  # True: a small model sorts the best chunks again
 RERANK_MODEL = "Xenova/ms-marco-MiniLM-L-6-v2"  # 80 MB, Apache 2.0, runs on the CPU
 RERANK_FROM = 15  # how many chunks the reranker looks at
 TOP_K = 4  # how many chunks are given to the model
-MIN_SCORE = 0.55  # below this similarity, a chunk is ignored. First guess, tuned in step 5.
+MIN_SCORE = 0.55  # below this similarity, a chunk is ignored. Kept in step 5: other values were not better.
 
 # Local model, served by Ollama on this machine
 OLLAMA_URL = os.getenv("OLLAMA_URL") or "http://127.0.0.1:11434"

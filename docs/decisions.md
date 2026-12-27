@@ -163,3 +163,46 @@ Written before the judge scored the best two setups (`current-policies` and `cur
 - The user asked for the simpler setup when results are close. "Close" means at most 1 question apart, without the 4
   "not permitted" questions, which can only be right by luck until step 6.
 - So `current-policies` is chosen, unless `current+tables` is at least 2 questions better with the judge.
+
+**Result (2026-12-28).** All setups are in `results/search/report.md`. Without the 4 "not permitted" questions:
+
+| Setup | Correct | recall@5 | MRR | Tables | Old vs new | Wrong refusals | Median time | Kept |
+|---|---|---|---|---|---|---|---|---|
+| Baseline | 26/36 | 0.95 | 0.86 | 4/10 | 2/5 | 2/30 | 5.0 s | |
+| Chunks up to 300 characters | 26/36 | 0.95 | 0.88 | 4/10 | 3/5 | 0/30 | 4.5 s | no |
+| Chunks up to 500 characters | 25/36 | 0.97 | 0.87 | 4/10 | 2/5 | 2/30 | 4.7 s | no |
+| Whole documents | 25/36 | 0.95 | 0.81 | 4/10 | 2/5 | 3/30 | 7.2 s | no |
+| Keyword search (BM25) only | 24/36 | 0.95 | 0.86 | 5/10 | 2/5 | 4/30 | 4.7 s | no |
+| Keyword and vector search | 25/36 | 0.92 | 0.90 | 4/10 | 2/5 | 1/30 | 4.7 s | no |
+| Reranker | 25/36 | 0.95 | 0.93 | 5/10 | 3/5 | 1/30 | 5.6 s | no |
+| Cut-off 0.60 | 26/36 | 0.95 | 0.86 | 4/10 | 2/5 | 2/30 | 4.7 s | no |
+| Cut-off 0.65 | 25/36 | 0.95 | 0.86 | 4/10 | 3/5 | 3/30 | 3.8 s | no |
+| Table rows as sentences | 27/36 | 0.95 | 0.88 | 5/10 | 3/5 | 1/30 | 5.3 s | no |
+| **Current policies only** | **28/36** | 0.95 | 0.92 | 5/10 | 3/5 | 2/30 | 5.3 s | **yes** |
+| Current policies and table sentences | 28/36 | 0.95 | 0.94 | 6/10 | 4/5 | 1/30 | 5.5 s | no |
+| All of these and the reranker | 27/36 | 0.95 | 0.96 | 6/10 | 4/5 | 1/30 | 6.0 s | no |
+
+- **Choice:** current policies only. Plain rules in `rag/versions.py` find the versions of a policy from the metadata.
+  The current one is used, unless the question names an earlier year or asks for the old policy.
+- **Exception to the rule above:** its gain is 2 correct answers, not 3. It is kept because it fixed 2 questions, broke
+  none and costs almost no time. Using an outdated policy is also a real mistake, not only a lower score.
+- **Not proof:** it was 2 better and 0 worse than the baseline (p = 0.50), and 13 setups were tried on 40 questions, so
+  the gain could be partly luck. The test questions in step 9 are the real check.
+- **Adding table sentences** met the +3 rule on all 40 questions, but one of those was a lucky refusal. It fixed Q071
+  and broke Q005, so it was no better than the simpler setup.
+- **The reranker** gave the best order (MRR), but the answers did not improve: it broke 2 "not answerable" questions.
+- **Judge:** it scored the best two setups and changed nothing: 28/40 and 29/40, or 28/36 each.
+- **Weak spots that remain:** questions that need two documents (2/6) and table questions (5/10).
+
+**Small models with the final search setup.** Same method as decision 9, results in
+`results/small-models-current-policies/`.
+
+| Model | Correct | 95% interval | Tables | Wrong refusals | Median time | Model RAM | Better / worse | p |
+|---|---|---|---|---|---|---|---|---|
+| `qwen2.5:1.5b` | 28/40 | 55% to 82% | 5/10 | 2/30 | 5.5 s | 1.09 GB | - | - |
+| `qwen3:1.7b` | 30/40 | 60% to 86% | 8/10 | 1/30 | 7.4 s | 1.76 GB | 4 / 2 | 0.69 |
+
+- `qwen2.5:1.5b` stays, because the difference is again too small to trust and it is the lighter model.
+- `qwen3:1.7b` did better on 3 table questions in both comparisons and worse on none. These were the same questions,
+  so the second comparison does not confirm the first one.
+- The project's tests ran during part of the `qwen2.5:1.5b` run, so its time may be slightly too high.
