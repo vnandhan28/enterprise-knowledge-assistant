@@ -203,9 +203,10 @@ def agreement(hand: list[dict], scores: list[dict]) -> dict:
 
 def answer_all(questions: list[dict], split: str, folder) -> tuple[dict, dict]:
     """Answer every question that has no saved answer yet."""
-    from rag.ingest import get_embedder, open_index
+    from rag.ingest import get_embedder, open_index, update_index
 
     index = open_index()
+    update_index(index, get_embedder())  # an old index would give wrong results
     settings = current_settings(split, index.count())
     folder.mkdir(parents=True, exist_ok=True)
     run_file, answers_file = folder / "run.json", folder / "answers.jsonl"
