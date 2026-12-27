@@ -14,8 +14,8 @@
     "prompt_hash": "4de1dfcf0beb",
     "questions_hash": "0301d4a743ba"
   },
-  "scored_on": "2026-12-27T21:18:22+04:00",
-  "scored_at_commit": "69de52c5628f2cc2b79fdf37f38445a8df800e8e",
+  "scored_on": "2026-12-27T21:44:21+04:00",
+  "scored_at_commit": "8694aa5320339ff3d40beabedba0bf1cdd1e743a",
   "scoring_questions_hash": "b3ed32554205",
   "judge_model": "qwen/qwen3.8-27b",
   "judge_prompt_hash": "658026f3fc32",
@@ -102,16 +102,16 @@
       "high": 0.955
     },
     "correct_refusals": {
-      "yes": 5,
-      "of": 9,
-      "low": 0.267,
-      "high": 0.811
+      "yes": 6,
+      "of": 10,
+      "low": 0.313,
+      "high": 0.832
     },
     "wrong_refusals": {
-      "yes": 3,
-      "of": 31,
-      "low": 0.033,
-      "high": 0.249
+      "yes": 2,
+      "of": 30,
+      "low": 0.018,
+      "high": 0.213
     },
     "answers_with_leaks": 3,
     "questions_that_retrieved_hidden_docs": 18,
