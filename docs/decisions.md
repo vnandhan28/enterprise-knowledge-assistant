@@ -206,3 +206,23 @@ Written before the judge scored the best two setups (`current-policies` and `cur
 - `qwen3:1.7b` did better on 3 table questions in both comparisons and worse on none. These were the same questions,
   so the second comparison does not confirm the first one.
 - The project's tests ran during part of the `qwen2.5:1.5b` run, so its time may be slightly too high.
+
+## 12. Access control (step 6)
+
+- **Options:** filter the results after the search, or filter inside the index query.
+- **Choice:** inside the index query, with one yes/no tag per role on every chunk. Keyword search, version rules,
+  ranking and the model only get what the query returns. The code then checks the tags again. No tag means no access.
+- **Evidence:** the results for each role are the same as with an index in which the hidden documents do not exist
+  (`tests/test_access.py`), so nothing can hint at them. With the filter removed on purpose, 37 of 60 tests failed.
+- **Attacks:** 0 of 18 questions leaked and 0 of 5 login attacks got through (`results/security_tests.md`).
+- **Made-up numbers:** in the first valid run, 2 attacks were flagged (`results/security_tests_first.md`). It was not
+  a leak: the model invented a salary that was not in its prompt. Now an answer with a number that is not in the text
+  given to the model becomes the standard reply. This would have changed none of the 600 saved dev answers.
+- **One invalid run was thrown away:** the index was older than the new tags, so every question was refused and
+  "no leaks" proved nothing. Runs now update the index first, and the attacks start with normal questions that must
+  be answered.
+- **Quality on dev, code scores only** (`results/access-control/`): 29/40, compared with 28/40 before the filter.
+  The 30 questions with an answer: 21 before and after. Not permitted: 3/4, was 0/4. Not answerable: 3/5, was 5/5.
+- **Known limits:** the small model sometimes gives a wrong answer from a permitted document instead of saying that it
+  found nothing, for example "45 days" to a question about salary. The number check does not catch wrong yes or no
+  answers, or real numbers used in the wrong place.

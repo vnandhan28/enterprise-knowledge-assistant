@@ -129,7 +129,7 @@ Update this list at the end of each step. Also update `progress.md` (short hando
 - [x] 3 API and UI
 - [x] 4 Evals
 - [x] 5 Better search
-- [ ] 6 Access control
+- [x] 6 Access control
 - [ ] 7 Gateway and routing
 - [ ] 8 Kaggle comparison and demo notebook
 - [ ] 9 Final results and README
