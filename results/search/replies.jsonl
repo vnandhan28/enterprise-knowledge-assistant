@@ -297,3 +297,42 @@
 {"prompt": "c59dbf81999a", "seconds": 7.74, "reply": {"text": "{ \"answer\": \">$17,200\", \"sources\": []}", "model": "qwen2.5:1.5b", "tokens_in": 859, "tokens_out": 22}}
 {"prompt": "c2bd5a51a2a1", "seconds": 4.69, "reply": {"text": "{ \"answer\": \"Not found\", \"sources\": [] }", "model": "qwen2.5:1.5b", "tokens_in": 586, "tokens_out": 14}}
 {"prompt": "5731a593632b", "seconds": 9.61, "reply": {"text": "{ \"answer\": \"The 2026 salary range for grade G4 is 8,100 to 9,900 AED.\",\"sources\": [\"HR-008\"]}", "model": "qwen2.5:1.5b", "tokens_in": 962, "tokens_out": 48}}
+{"prompt": "8c38b7f03bea", "seconds": 7.01, "reply": {"text": "{ \"answer\": \"six months\", \"sources\": [\"HR-002\", \"HR-006\", \"HR-011\"] }", "model": "qwen2.5:1.5b", "tokens_in": 576, "tokens_out": 34}}
+{"prompt": "4da19ce40b50", "seconds": 6.62, "reply": {"text": "{ \"answer\": \"AED 3,000 per calendar year on approved training.\", \"sources\": [\"HR-017\"]}", "model": "qwen2.5:1.5b", "tokens_in": 725, "tokens_out": 32}}
+{"prompt": "9e0ec1737a32", "seconds": 5.43, "reply": {"text": "{ \"answer\": \"AED 50,000\", \"sources\": [\"FI-015\"] }", "model": "qwen2.5:1.5b", "tokens_in": 628, "tokens_out": 27}}
+{"prompt": "76922edeb6c9", "seconds": 5.75, "reply": {"text": "{ \"answer\": \"Within 14 days of your last working day.\", \"sources\": [\"HR-018\"]}", "model": "qwen2.5:1.5b", "tokens_in": 662, "tokens_out": 28}}
+{"prompt": "e39ee47d5eeb", "seconds": 6.59, "reply": {"text": "{ \"answer\": \"AED 600\", \"sources\": [\"HR-002\"] }", "model": "qwen2.5:1.5b", "tokens_in": 750, "tokens_out": 24}}
+{"prompt": "62f99db4b117", "seconds": 6.41, "reply": {"text": "{ \"answer\": \"Business\", \"sources\": [\"FI-003\"] }", "model": "qwen2.5:1.5b", "tokens_in": 982, "tokens_out": 19}}
+{"prompt": "6b6c03663b5f", "seconds": 6.54, "reply": {"text": "{ \"answer\": \"100 percent of the delivery fee\", \"sources\": [\"SU-002\"]}", "model": "qwen2.5:1.5b", "tokens_in": 765, "tokens_out": 26}}
+{"prompt": "6697fef1128e", "seconds": 3.95, "reply": {"text": "{ \"answer\": \"25 working days\", \"sources\": [\"HR-002\"] }", "model": "qwen2.5:1.5b", "tokens_in": 487, "tokens_out": 22}}
+{"prompt": "87b4c7f5062b", "seconds": 8.08, "reply": {"text": "{ \"answer\": \"17,200\", \"sources\": [\"HR-009\"] }", "model": "qwen2.5:1.5b", "tokens_in": 975, "tokens_out": 24}}
+{"prompt": "e33a1ac48a16", "seconds": 4.25, "reply": {"text": "{ \"answer\": \"Not found\", \"sources\": [] }", "model": "qwen2.5:1.5b", "tokens_in": 532, "tokens_out": 14}}
+{"prompt": "9b0d5ad1a035", "seconds": 10.52, "reply": {"text": "{ \"answer\": \"Minimum is 8,100; Midpoint is 9,900; Maximum is 11,700.\", \"sources\": [\"HR-008\"] }", "model": "qwen2.5:1.5b", "tokens_in": 1110, "tokens_out": 46}}
+{"prompt": "4c4596fc968d", "seconds": 4.68, "reply": {"text": "{ \"answer\": \"AED 200\", \"sources\": [\"CO-003\"] }", "model": "qwen2.5:1.5b", "tokens_in": 532, "tokens_out": 24}}
+{"prompt": "7ed66cc779e6", "seconds": 6.09, "reply": {"text": "{ \"answer\": \"11:00\", \"sources\": [\"CO-007\"] }", "model": "qwen2.5:1.5b", "tokens_in": 718, "tokens_out": 23}}
+{"prompt": "19d2d1459def", "seconds": 5.66, "reply": {"text": "{ \"answer\": \"40 percent\", \"sources\": [\"CO-013\"] }", "model": "qwen2.5:1.5b", "tokens_in": 669, "tokens_out": 21}}
+{"prompt": "be14c68abd22", "seconds": 4.52, "reply": {"text": "{ \"answer\": \"75 calendar days\", \"sources\": [\"HR-004\"]}", "model": "qwen2.5:1.5b", "tokens_in": 507, "tokens_out": 25}}
+{"prompt": "bfe8e512ea2b", "seconds": 4.77, "reply": {"text": "{ \"answer\": \"six months\", \"sources\": [\"HR-011\"] }", "model": "qwen2.5:1.5b", "tokens_in": 576, "tokens_out": 20}}
+{"prompt": "d9bc690649d2", "seconds": 3.53, "reply": {"text": "{ \"answer\": \"AED 3,000 per calendar year\", \"sources\": [\"HR-017\"]}", "model": "qwen2.5:1.5b", "tokens_in": 640, "tokens_out": 29}}
+{"prompt": "0dc98643fa9e", "seconds": 6.74, "reply": {"text": "{ \"answer\": \"Update Marsevane Connect to version 6.2 or later.\", \"sources\": [\"IT-004\"] }", "model": "qwen2.5:1.5b", "tokens_in": 757, "tokens_out": 32}}
+{"prompt": "77796ff299fd", "seconds": 4.54, "reply": {"text": "{ \"answer\": \"5 hours 20 minutes\", \"sources\": [\"IT-014\"] }", "model": "qwen2.5:1.5b", "tokens_in": 525, "tokens_out": 24}}
+{"prompt": "08b8d954928a", "seconds": 6.46, "reply": {"text": "{ \"answer\": \"1 hour\", \"sources\": [\"SU-005\"] }", "model": "qwen2.5:1.5b", "tokens_in": 774, "tokens_out": 20}}
+{"prompt": "15a2cdb97dd8", "seconds": 3.66, "reply": {"text": "{ \"answer\": \"AED 50,000\", \"sources\": [\"FI-015\"]}", "model": "qwen2.5:1.5b", "tokens_in": 630, "tokens_out": 27}}
+{"prompt": "af883f4903c4", "seconds": 4.43, "reply": {"text": "{ \"answer\": \"25 kg\", \"sources\": [\"CO-005\"] }", "model": "qwen2.5:1.5b", "tokens_in": 539, "tokens_out": 21}}
+{"prompt": "b711432ffe00", "seconds": 5.43, "reply": {"text": "{ \"answer\": \"Within 14 days of your last working day.\", \"sources\": [\"HR-018\"] }", "model": "qwen2.5:1.5b", "tokens_in": 760, "tokens_out": 28}}
+{"prompt": "2dcdbb32e24e", "seconds": 5.22, "reply": {"text": "{ \"answer\": \"AED 600\", \"sources\": [\"FI-002\"] }", "model": "qwen2.5:1.5b", "tokens_in": 804, "tokens_out": 24}}
+{"prompt": "e569a88c6e15", "seconds": 1.95, "reply": {"text": "{ \"answer\": \"41,500\", \"sources\": [\"HR-008\"] }", "model": "qwen2.5:1.5b", "tokens_in": 482, "tokens_out": 24}}
+{"prompt": "94e70189a885", "seconds": 5.35, "reply": {"text": "{ \"answer\": \"Business\", \"sources\": [\"FI-003\"] }", "model": "qwen2.5:1.5b", "tokens_in": 838, "tokens_out": 19}}
+{"prompt": "64605d7cb770", "seconds": 5.78, "reply": {"text": "{ \"answer\": \"11,200\", \"sources\": [\"HR-009\"] }", "model": "qwen2.5:1.5b", "tokens_in": 956, "tokens_out": 24}}
+{"prompt": "b47309b2a25d", "seconds": 5.58, "reply": {"text": "{ \"answer\": \"100 percent of the delivery fee\", \"sources\": [\"SU-002\", \"SU-009\"] }", "model": "qwen2.5:1.5b", "tokens_in": 760, "tokens_out": 33}}
+{"prompt": "6a3a7b70a6de", "seconds": 3.66, "reply": {"text": "{ \"answer\": \"25 working days\", \"sources\": [\"HR-002\"] }", "model": "qwen2.5:1.5b", "tokens_in": 421, "tokens_out": 22}}
+{"prompt": "d52a0d82a377", "seconds": 6.0, "reply": {"text": "{ \"answer\": \"You no longer need to change your password on a schedule. Change it only if you think someone knows it or if IT asks you to.\",\n \"sources\": [\"IT-002\"] }", "model": "qwen2.5:1.5b", "tokens_in": 590, "tokens_out": 46}}
+{"prompt": "6dfd8407af95", "seconds": 5.21, "reply": {"text": "{ \"answer\": \"Within 30 days of spending the money.\", \"sources\": [\"FI-002\"]}", "model": "qwen2.5:1.5b", "tokens_in": 615, "tokens_out": 27}}
+{"prompt": "fa600beea0b6", "seconds": 4.85, "reply": {"text": "{ \"answer\": \"17,200\", \"sources\": [\"HR-009\"] }", "model": "qwen2.5:1.5b", "tokens_in": 847, "tokens_out": 24}}
+{"prompt": "d24d2cdf925f", "seconds": 3.17, "reply": {"text": "{ \"answer\": \"Not found\", \"sources\": [] }", "model": "qwen2.5:1.5b", "tokens_in": 412, "tokens_out": 14}}
+{"prompt": "84ddd6d6ce87", "seconds": 3.49, "reply": {"text": "{ \"answer\": \"No\", \"sources\": [] }", "model": "qwen2.5:1.5b", "tokens_in": 435, "tokens_out": 13}}
+{"prompt": "263ae0bf3c14", "seconds": 7.51, "reply": {"text": "{ \"answer\": \"AED 2,000\", \"sources\": [\"CO-002\"] }", "model": "qwen2.5:1.5b", "tokens_in": 870, "tokens_out": 26}}
+{"prompt": "e15c265885a8", "seconds": 6.7, "reply": {"text": "{ \"answer\": \"Minimum: 8,100; Midpoint: 9,900; Maximum: 11,700\", \"sources\": [\"HR-008\"]}", "model": "qwen2.5:1.5b", "tokens_in": 962, "tokens_out": 46}}
+{"prompt": "6d4d74d586d6", "seconds": 7.54, "reply": {"text": "{ \"answer\": \"14.5\", \"sources\": [\"FI-008\"] }", "model": "qwen2.5:1.5b", "tokens_in": 900, "tokens_out": 22}}
+{"prompt": "0c46b8c853c1", "seconds": 8.03, "reply": {"text": "{ \"answer\": \"Number F1: Finding is Old file server at SH4 has no security updates since 2023; Risk is High; Fix by is 31 July 2026.\", \"sources\": [\"IT-018\"] }", "model": "qwen2.5:1.5b", "tokens_in": 734, "tokens_out": 57}}
+{"prompt": "bf87c6dc018b", "seconds": 4.54, "reply": {"text": "{ \"answer\": \"Yes\", \"sources\": [\"FI-008\"]}", "model": "qwen2.5:1.5b", "tokens_in": 772, "tokens_out": 19}}

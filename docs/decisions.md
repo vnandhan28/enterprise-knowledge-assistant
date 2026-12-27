@@ -158,3 +158,8 @@ same. The larger option joins the sections of a document instead, which gives on
   test results, and a caption names the model, so nobody thinks the demo shows the laptop version.
 - **Safety:** the temporary link needs the login, shows only fictional documents and is shut down after recording.
 - **Restricted text:** on Kaggle the model runs inside the notebook, so it counts as the local model there.
+
+Written before the judge scored the best two setups (`current-policies` and `current+tables`):
+- The user asked for the simpler setup when results are close. "Close" means at most 1 question apart, without the 4
+  "not permitted" questions, which can only be right by luck until step 6.
+- So `current-policies` is chosen, unless `current+tables` is at least 2 questions better with the judge.
