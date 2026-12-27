@@ -44,6 +44,11 @@ def current_settings(split: str, chunks_in_index: int) -> dict:
         "answer_model": config.LOCAL_MODEL,
         "embed_model": config.EMBED_MODEL,
         "chunk_size": config.CHUNK_SIZE,
+        "join_sections": config.JOIN_SECTIONS,
+        "table_sentences": config.TABLE_SENTENCES,
+        "search_mode": config.SEARCH_MODE,
+        "reranker": config.RERANK_MODEL if config.RERANK else None,
+        "rerank_from": config.RERANK_FROM if config.RERANK else None,
         "top_k": config.TOP_K,
         "min_score": config.MIN_SCORE,
         "max_answer_tokens": config.MAX_ANSWER_TOKENS,
@@ -230,6 +235,10 @@ def answer_all(questions: list[dict], split: str, folder) -> tuple[dict, dict]:
                 out.write(json.dumps(row, ensure_ascii=False) + "\n")
             print(f"answered {number}/{len(todo)}: {row['id']} in {row['seconds']} s", flush=True)
     return run, rows
+
+
+def needs_table(question: dict) -> bool:
+    return any(proof["quote"].lstrip().startswith("|") for proof in question["evidence"])
 
 
 def main() -> int:

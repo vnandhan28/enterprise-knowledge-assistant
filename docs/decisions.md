@@ -134,3 +134,17 @@ be unlikely to be luck. Source: `results/small-models/`.
 - **Tables:** `qwen3:1.7b` did better on 3 table questions and worse on none. This is also not proof (p = 0.25), so
   both models are compared once more at the end of step 5, with the final search setup.
 - **Step 8** uses larger models of the `qwen2.5` family.
+
+## 10. Search setup (step 5)
+
+Rules, fixed before the first run:
+- Each setup changes one thing compared with the baseline. Same 40 dev questions, model and prompt, code scores only.
+- **Keep a change** only if it gives at least 3 more correct answers than the baseline (better minus worse), does not
+  lower recall@5, does not add wrong refusals, and adds at most 2 seconds to the median time.
+- A difference with p of 0.05 or more is called too small to trust, even if the change is kept.
+- If several changes pass, their combination is tested too. It must be at least as good as the best single change.
+- The judge scores only the best two setups.
+- Ten setups on 40 questions means that some will look better by luck. The test questions will show it in step 9.
+
+Chunk sizes above 1,000 characters were left out, because no section is longer than 720: the chunks would be the
+same. The larger option joins the sections of a document instead, which gives one chunk per document.

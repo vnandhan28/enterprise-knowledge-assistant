@@ -20,7 +20,7 @@ import httpx
 from app import config
 from evals import metrics
 from evals.questions import load_questions
-from evals.run_evals import git, keep_awake, read_rows, share, write_json
+from evals.run_evals import git, keep_awake, needs_table, read_rows, share, write_json
 from rag import generate
 from rag.retrieve import Chunk
 
@@ -87,10 +87,6 @@ def unload_all() -> None:
 
 def used_chunks(row: dict) -> list[Chunk]:
     return [Chunk(**chunk) for chunk in row["chunks"][: config.TOP_K]]
-
-
-def needs_table(question: dict) -> bool:
-    return any(proof["quote"].lstrip().startswith("|") for proof in question["evidence"])
 
 
 def prompt_size(row: dict) -> int:

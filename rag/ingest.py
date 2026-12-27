@@ -85,11 +85,46 @@ def split_by_size(text: str, limit: int) -> list[str]:
     return parts
 
 
+def tables_to_sentences(text: str) -> str:
+    """Turn each table row into a sentence: 'Grade G4: Minimum is 8,000; Maximum is 11,200.'"""
+    result, header, previous = [], None, ""
+    for line in text.splitlines():
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if re.match(r"\|[-| :]+\|$", line):
+            header = previous
+            result.pop()  # the header row is now part of every sentence
+        elif line.startswith("|") and header:
+            facts = "; ".join(f"{name} is {cell}" for name, cell in zip(header[1:], cells[1:]))
+            result.append(f"{header[0]} {cells[0]}: {facts}.")
+        else:
+            header = None
+            result.append(line)
+        previous = cells
+    return "\n".join(result)
+
+
+def join_sections(sections: list[tuple[str, str]], limit: int) -> list[tuple[str, str]]:
+    """Put short neighbouring sections together, up to the limit. Headings stay in the text."""
+    joined = []
+    for heading, body in sections:
+        text = f"{heading}\n{body}" if heading else body
+        if joined and len(joined[-1]) + len(text) <= limit:
+            joined[-1] += "\n\n" + text
+        else:
+            joined.append(text)
+    return [("", text) for text in joined]
+
+
 def make_chunks(doc: Document, limit: int | None = None) -> list[dict]:
     """Split one document. Every chunk carries all the permission fields of its document."""
     limit = limit or config.CHUNK_SIZE
+    sections = split_by_heading(doc.text)
+    if config.TABLE_SENTENCES:
+        sections = [(heading, tables_to_sentences(body)) for heading, body in sections]
+    if config.JOIN_SECTIONS:
+        sections = join_sections(sections, limit)
     chunks = []
-    for heading, section in split_by_heading(doc.text):
+    for heading, section in sections:
         for part in split_by_size(section, limit):
             label = f"{doc.title} - {heading}" if heading else doc.title
             chunks.append(
@@ -112,8 +147,8 @@ def make_chunks(doc: Document, limit: int | None = None) -> list[dict]:
 
 
 def fingerprint(path: Path) -> str:
-    """Changes when the file, the chunk size or the embedding model changes."""
-    settings = f"{config.CHUNK_SIZE}|{config.EMBED_MODEL}|"
+    """Changes when the file, the way of splitting or the embedding model changes."""
+    settings = f"{config.CHUNK_SIZE}|{config.JOIN_SECTIONS}|{config.TABLE_SENTENCES}|{config.EMBED_MODEL}|"
     return hashlib.sha256(settings.encode() + path.read_bytes()).hexdigest()
 
 
