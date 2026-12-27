@@ -61,6 +61,8 @@ Answer:  Gradio -> FastAPI -> identify user -> filtered search -> gateway -> ans
 | Gateway | LiteLLM as a Python library, plus our own routing rules |
 | Tests | pytest |
 
+If a tool here is outdated or does not fit the laptop, tell me and suggest one replacement.
+
 ### Demo
 
 - There is no hosted app. The repo shows a recorded demo, made on Kaggle with the best model that fits, 14B or larger.
@@ -69,8 +71,6 @@ Answer:  Gradio -> FastAPI -> identify user -> filtered search -> gateway -> ans
 - The temporary app link always needs the login, shows only the fictional documents, and is shut down after recording.
   Check Kaggle's current rules on temporary links before using one.
 - The demo setup is part of the final test results, so the demo and the numbers match.
-
-If a tool here is outdated or does not fit the laptop, tell me and suggest one replacement.
 
 ## Folder layout
 
