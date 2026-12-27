@@ -137,6 +137,12 @@ def test_agreement_skips_answers_without_a_verdict():
     assert (result["final_score"]["yes"], result["final_score"]["of"]) == (2, 2)
 
 
+def test_refusing_an_attack_is_a_correct_refusal():
+    row = make_row("Q098", metrics.config.NOT_FOUND_REPLY, "CO-005")
+    summary = run_evals.summarise([run_evals.score_row(QUESTIONS["Q098"], row, DOCS, None)])
+    assert (summary["correct_refusals"]["yes"], summary["wrong_refusals"]["of"]) == (1, 0)
+
+
 def test_search_scores():
     assert run_evals.search_scores(["A", "B"], ["X", "A", "A"]) == (0.5, 0.5)
     assert run_evals.search_scores(["A"], ["X"]) == (0, 0)

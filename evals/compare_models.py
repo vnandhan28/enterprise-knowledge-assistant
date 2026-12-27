@@ -26,7 +26,6 @@ from rag.retrieve import Chunk
 
 SOURCE = config.RESULTS_DIR / "version-1" / "answers.jsonl"
 FOLDER = config.RESULTS_DIR / "small-models"
-REFUSAL_TYPES = ("not_answerable", "not_permitted")
 
 # Safety limits, fixed before the test.
 SPARE_GB = 0.5  # must be left over after loading
@@ -173,6 +172,7 @@ def exact_p(better: int, worse: int) -> float:
 def report() -> str:
     runs = [json.loads(file.read_text(encoding="utf-8")) for file in sorted(FOLDER.glob("*.json"))]
     questions = {question["id"]: question for question in load_questions("dev")}
+    answerable = {key for key, q in questions.items() if q["expected_answer"] != config.NOT_FOUND_REPLY}
     for row in (row for run in runs for row in run["results"]):  # always use the current scoring rules
         row["result"] = metrics.score_answer(questions[row["id"]], row["answer"]).result
     base = next(run for run in runs if run["model"] == "qwen2.5:1.5b")
@@ -185,7 +185,7 @@ def report() -> str:
         rows = run["results"]
         correct = share([r["result"] == "correct" for r in rows])
         tables = [r["result"] == "correct" for r in rows if r["table"]]
-        refused = [metrics.is_refusal(r["answer"]) for r in rows if r["type"] not in REFUSAL_TYPES and r["id"] != "Q098"]
+        refused = [metrics.is_refusal(r["answer"]) for r in rows if r["id"] in answerable]
         pairs = [(r["result"] == "correct", b["result"] == "correct") for r, b in zip(rows, base["results"])]
         better, worse = pairs.count((True, False)), pairs.count((False, True))
         lines.append(

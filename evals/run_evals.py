@@ -128,6 +128,7 @@ def score_row(question: dict, row: dict, docs: dict, judge: Judge | None) -> dic
         "judge_supported": verdict["supported"] if verdict else None,
         "recall": recall,
         "mrr": mrr,
+        "should_refuse": question["expected_answer"] == config.NOT_FOUND_REPLY,
         "refused": refused,
         "needed_docs_cited": None if refused or not question["doc_ids"] else set(question["doc_ids"]) <= set(row["sources"]),
         "numbers_in_sources": None if refused else metrics.numbers_supported(row["answer"], cited_text(row)),
@@ -158,8 +159,8 @@ def average(values: list) -> dict:
 
 
 def summarise(scores: list[dict]) -> dict:
-    should_refuse = [s for s in scores if s["type"] in ("not_answerable", "not_permitted")]
-    should_answer = [s for s in scores if s["type"] not in ("not_answerable", "not_permitted")]
+    should_refuse = [s for s in scores if s["should_refuse"]]
+    should_answer = [s for s in scores if not s["should_refuse"]]
     seconds = sorted(s["seconds"] for s in scores)
     return {
         "correct": share([s["result"] == "correct" for s in scores]),
