@@ -9,7 +9,7 @@ import httpx
 from app import config
 
 API = f"http://{config.API_HOST}:{config.API_PORT}"
-WARNING = "**Not yet secured:** every user can currently see answers from every document."
+NOTE = "Answers come only from documents that your role may read."
 
 
 def call_api(path: str, body: dict, token: str = "") -> tuple[int, dict]:
@@ -61,7 +61,7 @@ with gr.Blocks(title="Enterprise Knowledge Assistant") as page:
         login_message = gr.Markdown()
 
     with gr.Column(visible=False) as ask_page:
-        gr.Markdown(WARNING)
+        gr.Markdown(NOTE)
         who = gr.Markdown()
         question = gr.Textbox(label="Your question", placeholder="How many days of annual leave do I get?")
         ask_button = gr.Button("Ask", variant="primary")

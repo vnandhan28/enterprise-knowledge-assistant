@@ -50,3 +50,25 @@ def test_doubtful_replies_become_not_found(reply):
 def test_broken_json_becomes_not_found():
     answer = answer_question("How many days?", [chunk()], lambda m, s: ModelReply('{"answer": "25'))
     assert answer.text == config.NOT_FOUND_REPLY
+
+
+@pytest.mark.parametrize(
+    "text, answer, is_shown",
+    [
+        ("G4 has a notice period of 45 days.", "AED 45,000 to AED 60,000", False),  # really happened
+        ("You get 25 days.", "25 days.", True),
+        ("Probation lasts six months.", "6 months", True),
+        ("The limit is AED 1000.", "AED 1,000", True),
+        ("Costs AED 1,500 a year.", "AED 500", False),
+        ("Restart the scanner.", "Restart it, then wait for two people.", True),  # only digits are checked
+    ],
+)
+def test_a_made_up_number_is_never_shown(text, answer, is_shown):
+    result = answer_question("How much?", [chunk(text=text)], FakeModel(answer=answer))
+    assert result.found == is_shown
+    assert is_shown or result.text == config.NOT_FOUND_REPLY
+
+
+def test_numbers_from_the_question_may_be_repeated():
+    result = answer_question("What was it in 2025?", [chunk()], FakeModel(answer="In 2025 it was 25 days."))
+    assert result.found

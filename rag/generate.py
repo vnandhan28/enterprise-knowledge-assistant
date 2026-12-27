@@ -5,6 +5,7 @@ The first word is the role to search as. This is a developer tool: users go thro
 """
 
 import json
+import re
 import sys
 import time
 from dataclasses import dataclass, field
@@ -99,6 +100,26 @@ def reply_schema(doc_ids: list[str]) -> dict:
     }
 
 
+NUMBER_WORDS = (
+    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
+    "seventeen eighteen nineteen twenty"
+).split()
+TENS = {"thirty": "30", "forty": "40", "fifty": "50", "sixty": "60", "seventy": "70", "eighty": "80", "ninety": "90"}
+
+
+def numbers_in(text: str) -> set[str]:
+    """Every number in a text. '1,000' and '1000' are the same, and so are 'six' and '6'."""
+    text = re.sub(r"(?<=\d),(?=\d{3})", "", text.lower())
+    words = {word: str(value) for value, word in enumerate(NUMBER_WORDS)} | TENS
+    return set(re.findall(r"\d+(?:[.:]\d+)*", text)) | {words[w] for w in re.findall(r"[a-z]+", text) if w in words}
+
+
+def invented_numbers(answer: str, given: str) -> set[str]:
+    """Numbers in the answer that are nowhere in the text the model was given."""
+    digits = {number for number in numbers_in(answer) if re.search(rf"\b{re.escape(number)}\b", answer.replace(",", ""))}
+    return digits - numbers_in(given)
+
+
 def answer_question(question: str, chunks: list[Chunk], call_model=call_ollama) -> Answer:
     """Ask the model, then check its reply. Any doubt gives the standard 'couldn't find' reply."""
     useful = [chunk for chunk in chunks if chunk.score >= config.MIN_SCORE]
@@ -106,7 +127,8 @@ def answer_question(question: str, chunks: list[Chunk], call_model=call_ollama) 
         return Answer(config.NOT_FOUND_REPLY, [], False, chunks, note="no chunk was close enough")
 
     doc_ids = list(dict.fromkeys(chunk.doc_id for chunk in useful))
-    reply = call_model(build_messages(question, useful), reply_schema(doc_ids))
+    messages = build_messages(question, useful)
+    reply = call_model(messages, reply_schema(doc_ids))
 
     def not_found(note: str) -> Answer:
         return Answer(
@@ -126,6 +148,9 @@ def answer_question(question: str, chunks: list[Chunk], call_model=call_ollama) 
     sources = list(dict.fromkeys(cited))
     if not sources or any(source not in doc_ids for source in sources):
         return not_found("the reply had missing or wrong sources")
+    # A small model sometimes makes up a number, such as a salary. That must never look like a real answer.
+    if invented_numbers(text, messages[-1]["content"]):
+        return not_found("the reply had a number that is not in the documents")
     return Answer(text, sources, True, chunks, reply.model, reply.tokens_in, reply.tokens_out)
 
 
