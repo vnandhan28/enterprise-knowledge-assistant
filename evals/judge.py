@@ -17,8 +17,11 @@ from app import config
 
 INSTRUCTIONS = """You check answers given by a company assistant.
 Compare the ANSWER with the EXPECTED answer, and with the SOURCES that the assistant cited.
-- correct: true only if the answer gives the same facts as the expected answer. Different wording and extra
-  true details are fine. A missing fact, a wrong number or an outdated rule given as current is not.
+In NEEDED DETAILS, " / " separates different ways to write the same detail. Any one of them is enough.
+- correct: true only if the answer gives every NEEDED DETAIL and contradicts nothing in the expected answer.
+  If a needed detail is missing, wrong or outdated, it is false. Different wording is fine.
+  Other details and reasons in the expected answer are optional. Extra details are fine.
+  Judge this without looking at the sources: a wrong or missing source only matters for "supported".
 - An old rule may be mentioned if the answer clearly says that it is outdated.
 - If the expected answer says that the information could not be found, correct is true only if the answer
   also says so.
@@ -46,6 +49,7 @@ def build_messages(question: dict, answer: str, sources: str) -> list[dict]:
     parts = {
         "QUESTION": question["question"],
         "EXPECTED": question["expected_answer"],
+        "NEEDED DETAILS": "\n".join(f"- {fact.replace('|', ' / ')}" for fact in question["key_facts"]) or "none",
         "SCORING NOTE": question["scoring_note"] or "none",
         "SOURCES": sources or "none",
         "ANSWER": answer,

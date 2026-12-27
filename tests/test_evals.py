@@ -6,7 +6,7 @@ import httpx
 import pytest
 
 from evals import metrics, run_evals
-from evals.judge import Judge, JudgeStopped, call_judge
+from evals.judge import Judge, JudgeStopped, build_messages, call_judge
 from evals.questions import load_docs, load_questions
 from tests.fakes import FakeModel
 from rag.retrieve import Chunk
@@ -112,6 +112,29 @@ def test_one_question_from_search_to_summary():
     assert summary["correct"]["yes"] == 1
     assert summary["recall_at_5"]["mean"] == summary["mrr"]["mean"] == 1
     assert summary["needed_docs_cited"]["yes"] == summary["numbers_in_sources"]["yes"] == 1
+
+
+def test_missing_needed_detail_is_not_correct():
+    short, full = "75 calendar days", "75 days: 60 on full pay and 15 on half pay"
+    assert metrics.score_answer(QUESTIONS["Q011"], short).result != "correct"
+    assert metrics.score_answer(QUESTIONS["Q011"], full).result == "correct"
+    assert metrics.score_answer(QUESTIONS["Q062"], "25 working days").result != "correct"
+
+
+def test_judge_gets_the_same_needed_details_as_the_code():
+    prompt = build_messages(QUESTIONS["Q062"], "25 days", "text")[1]["content"]
+    assert "<NEEDED DETAILS>\n- 25\n- 28\n</NEEDED DETAILS>" in prompt
+
+
+def test_agreement_skips_answers_without_a_verdict():
+    hand = [{"id": "A", "correct": True}, {"id": "B", "correct": False}]
+    scores = [
+        {"id": "A", "judge_correct": False, "result": "correct"},
+        {"id": "B", "judge_correct": None, "result": "wrong"},
+    ]
+    result = run_evals.agreement(hand, scores)
+    assert (result["judge"]["yes"], result["judge"]["of"]) == (0, 1)
+    assert (result["final_score"]["yes"], result["final_score"]["of"]) == (2, 2)
 
 
 def test_search_scores():

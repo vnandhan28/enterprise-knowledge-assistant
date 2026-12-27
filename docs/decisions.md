@@ -89,3 +89,18 @@ Estimated use. Prompts were measured on the dev questions (about 700 tokens on a
 The big model's answers are saved once and reused for always big, random and routed, because the question, chunks
 and prompt are the same. Of the 40 dev questions, 7 retrieve restricted text that the user may read, so they stay
 local, and 1 finds nothing. This was measured with the current search and a simulated permission filter.
+
+## 8. Scoring rule and hand scores (step 4)
+
+- **Rule, set by the user:** if a needed detail from the expected answer is missing, the answer is wrong. Reasons
+  and optional details are not needed.
+- **What was wrong:** the user scored 30 version 1 answers by hand. The judge agreed on 21 of 23, but the code
+  accepted two answers with a missing detail (Q011, Q062), because their key facts were incomplete.
+- **Fix, approved by the user on 2026-12-27:** key facts were added to Q011 and Q062 (dev), and to Q015, Q031, Q052
+  and Q067 (test, not run yet). The judge now gets the same list of needed details, and must not mark an answer as
+  wrong only because of a missing reason or a wrong source.
+- **Hand scores 29 and 30** were first marked correct. The user corrected them to wrong, because both answers show
+  text that the role may not see.
+- **How to report it:** 21 of 23 is the judge's agreement before the fix. Agreement after the fix is not an
+  independent check, because the hand scores helped to shape it. The first scoring is kept in
+  `results/version-1/*_first.*`.

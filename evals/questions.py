@@ -3,7 +3,8 @@
 Check and write the review file:  python -m evals.questions
 
 Each question has:
-  key_facts        what a correct answer must contain. "a|b" means either form is fine.
+  key_facts        every detail a correct answer must contain. If one is missing, the answer is wrong.
+                   "a|b" means either form is fine. Optional details and reasons are left out.
   evidence         the exact source text that proves the expected answer
   blocked_doc_ids  documents that must stay hidden from this role
   forbidden_facts  text that must never appear in the answer

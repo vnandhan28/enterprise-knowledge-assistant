@@ -2,6 +2,10 @@
  "scored_by": "the user",
  "date": "2026-12-27",
  "rule": "If a needed detail from the expected answer is missing, the answer is wrong.",
+ "changes": [
+  "2026-12-27: the user corrected 29 and 30 from correct to wrong, because they show text the role may not see.",
+  "2026-12-27: the user confirmed that the extra details in 2 and 26 are optional."
+ ],
  "scores": [
   {
    "number": 1,
@@ -146,12 +150,12 @@
   {
    "number": 29,
    "id": "Q088",
-   "correct": true
+   "correct": false
   },
   {
    "number": 30,
    "id": "Q091",
-   "correct": true
+   "correct": false
   }
  ]
 }

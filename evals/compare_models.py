@@ -172,6 +172,9 @@ def exact_p(better: int, worse: int) -> float:
 
 def report() -> str:
     runs = [json.loads(file.read_text(encoding="utf-8")) for file in sorted(FOLDER.glob("*.json"))]
+    questions = {question["id"]: question for question in load_questions("dev")}
+    for row in (row for run in runs for row in run["results"]):  # always use the current scoring rules
+        row["result"] = metrics.score_answer(questions[row["id"]], row["answer"]).result
     base = next(run for run in runs if run["model"] == "qwen2.5:1.5b")
     lines = [
         "| Model | Correct | 95% interval | Not decided by code | Tables | Wrong refusals | Median time | Model RAM "

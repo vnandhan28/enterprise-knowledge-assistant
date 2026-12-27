@@ -3,6 +3,8 @@
 Answer and score:      python -m evals.run_evals version-1
 Also ask the judge:    python -m evals.run_evals version-1 --judge
 
+Score saved answers:   python -m evals.run_evals version-1 --judge --rescore
+
 A stopped run continues where it left off. Only dev questions are used, unless --final-test is given.
 """
 
@@ -19,7 +21,7 @@ from datetime import datetime
 
 from app import config
 from evals import metrics
-from evals.judge import Judge, JudgeStopped
+from evals.judge import INSTRUCTIONS, Judge, JudgeStopped
 from evals.questions import QUESTIONS_FILE, load_docs, load_questions
 from rag import generate
 from rag.retrieve import Chunk, search
@@ -181,23 +183,22 @@ def summarise(scores: list[dict]) -> dict:
     }
 
 
-def main() -> int:
+def agreement(hand: list[dict], scores: list[dict]) -> dict:
+    """How often the judge and the final score agree with the person who scored by hand."""
+    by_id = {score["id"]: score for score in scores}
+    pairs = [(row["correct"], by_id[row["id"]]) for row in hand]
+    return {
+        "judge": share([None if s["judge_correct"] is None else s["judge_correct"] == person for person, s in pairs]),
+        "final_score": share([(s["result"] == "correct") == person for person, s in pairs]),
+    }
+
+
+def answer_all(questions: list[dict], split: str, folder) -> tuple[dict, dict]:
+    """Answer every question that has no saved answer yet."""
     from rag.ingest import get_embedder, open_index
 
-    parser = argparse.ArgumentParser()
-    parser.add_argument("name", help="the folder name in results/")
-    parser.add_argument("--judge", action="store_true", help="also ask the outside judge")
-    parser.add_argument("--final-test", action="store_true", help="step 9 only: use the test questions")
-    args = parser.parse_args()
-
-    split = "test" if args.final_test else "dev"
-    questions, docs = load_questions(split), load_docs()
-    if not all(question["approved"] for question in questions):
-        sys.exit("Some questions are not approved yet.")
-    keep_awake()
     index = open_index()
     settings = current_settings(split, index.count())
-    folder = config.RESULTS_DIR / args.name
     folder.mkdir(parents=True, exist_ok=True)
     run_file, answers_file = folder / "run.json", folder / "answers.jsonl"
 
@@ -227,6 +228,30 @@ def main() -> int:
             with answers_file.open("a", encoding="utf-8", newline="\n") as out:
                 out.write(json.dumps(row, ensure_ascii=False) + "\n")
             print(f"answered {number}/{len(todo)}: {row['id']} in {row['seconds']} s", flush=True)
+    return run, rows
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("name", help="the folder name in results/")
+    parser.add_argument("--judge", action="store_true", help="also ask the outside judge")
+    parser.add_argument("--final-test", action="store_true", help="step 9 only: use the test questions")
+    parser.add_argument("--rescore", action="store_true", help="only score saved answers, after a rule change")
+    args = parser.parse_args()
+
+    split = "test" if args.final_test else "dev"
+    questions, docs = load_questions(split), load_docs()
+    if not all(question["approved"] for question in questions):
+        sys.exit("Some questions are not approved yet.")
+    keep_awake()
+    folder = config.RESULTS_DIR / args.name
+    if args.rescore:
+        run = json.loads((folder / "run.json").read_text(encoding="utf-8"))
+        rows = {row["id"]: row for row in read_rows(folder / "answers.jsonl")}
+        if set(rows) != {question["id"] for question in questions}:
+            sys.exit("Some answers are missing. Run without --rescore first.")
+    else:
+        run, rows = answer_all(questions, split, folder)
 
     judge = Judge(config.RESULTS_DIR / "judge_verdicts.jsonl") if args.judge else None
     try:
@@ -240,9 +265,16 @@ def main() -> int:
     scored = {
         "scored_on": datetime.now().astimezone().isoformat(timespec="seconds"),
         "scored_at_commit": git("rev-parse", "HEAD"),
+        "scoring_questions_hash": short_hash(QUESTIONS_FILE.read_text(encoding="utf-8")),
         "judge_model": config.JUDGE_MODEL if judge else None,
+        "judge_prompt_hash": short_hash(INSTRUCTIONS) if judge else None,
     }
-    write_json(folder / "summary.json", run | scored | {"results": summarise(scores)})
+    results = summarise(scores)
+    hand_file = folder / "hand_scores.json"
+    if hand_file.exists():
+        hand = json.loads(hand_file.read_text(encoding="utf-8"))["scores"]
+        results["agreement_with_hand_scores"] = agreement(hand, scores)
+    write_json(folder / "summary.json", run | scored | {"results": results})
     print(f"Saved in {folder}. New judge calls: {judge.calls if judge else 0}")
     return 0
 

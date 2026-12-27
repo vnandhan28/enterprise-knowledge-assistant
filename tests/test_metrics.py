@@ -79,7 +79,8 @@ def test_wrong_words_only_count_when_they_are_the_answer(answer, expected):
     ],
 )
 def test_old_rule_may_only_be_mentioned_as_outdated(answer, expected):
-    assert result("Q062", answer) == expected
+    # The second needed detail is added, so only the handling of the old rule is tested.
+    assert result("Q062", answer + " After five years you get 28 days.") == expected
 
 
 def test_a_rejected_key_fact_does_not_count():
