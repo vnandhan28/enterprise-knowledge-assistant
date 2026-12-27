@@ -222,7 +222,7 @@ Written before the judge scored the best two setups (`current-policies` and `cur
   "no leaks" proved nothing. Runs now update the index first, and the attacks start with normal questions that must
   be answered.
 - **Quality on dev, code scores only** (`results/access-control/`): 29/40, compared with 28/40 before the filter.
-  The 30 questions with an answer: 21 before and after. Not permitted: 3/4, was 0/4. Not answerable: 3/5, was 5/5.
+  The 30 questions with an answer: 22 before and after. Not permitted: 3/4, was 0/4. Not answerable: 3/5, was 5/5.
 - **Known limits:** the small model sometimes gives a wrong answer from a permitted document instead of saying that it
   found nothing, for example "45 days" to a question about salary. The number check does not catch wrong yes or no
   answers, or real numbers used in the wrong place.

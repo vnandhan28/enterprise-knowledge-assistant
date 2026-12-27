@@ -15,7 +15,7 @@ the setting `LOCAL_MODEL`. A model inside the private Kaggle notebook counts as 
 
 ## How to run
 - App: `.\start.ps1`, then http://127.0.0.1:7860. Demo passwords are in `.env` (random, not in git).
-- Ask from the command line: `python -m rag.generate "question"`
+- Ask from the command line: `python -m rag.generate hr "question"` (role first)
 
 ## Key decisions (details in `docs/decisions.md`)
 - Marsevane Logistics. Roles: hr, it, support, finance. Old and new policy versions are separate files.
@@ -31,8 +31,7 @@ the setting `LOCAL_MODEL`. A model inside the private Kaggle notebook counts as 
 
 ## Known problems
 - Only about 0.5 GB RAM is free with Chrome open. Never load two models.
-- Keep qwen3:1.7b downloaded. The qwen3.5 models were deleted.
-- Step 1 also asks the user to read 10 documents. Not confirmed yet.
+- Keep qwen3:1.7b downloaded. Step 1: the user has not confirmed reading 10 documents.
 - GitHub: private repo `vnandhan28/enterprise-knowledge-assistant`. Ask the user before EVERY push.
   Commit IDs changed on 2026-12-24, see `docs/commit_map.md`. No attribution lines in commits.
 
