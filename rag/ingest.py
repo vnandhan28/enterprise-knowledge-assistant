@@ -16,6 +16,7 @@ from chromadb.config import Settings
 
 from app import config
 from rag.documents import Document, document_paths, load_document
+from rag.versions import mark_versions
 
 
 class Embedder:
@@ -146,9 +147,9 @@ def make_chunks(doc: Document, limit: int | None = None) -> list[dict]:
     return chunks
 
 
-def fingerprint(path: Path) -> str:
-    """Changes when the file, the way of splitting or the embedding model changes."""
-    settings = f"{config.CHUNK_SIZE}|{config.JOIN_SECTIONS}|{config.TABLE_SENTENCES}|{config.EMBED_MODEL}|"
+def fingerprint(path: Path, version_mark: dict) -> str:
+    """Changes when the file, its version status, the way of splitting or the embedding model changes."""
+    settings = f"{config.CHUNK_SIZE}|{config.JOIN_SECTIONS}|{config.TABLE_SENTENCES}|{config.EMBED_MODEL}|{version_mark}|"
     return hashlib.sha256(settings.encode() + path.read_bytes()).hexdigest()
 
 
@@ -162,6 +163,7 @@ def update_index(index, embedder, folder: Path = config.DOCS_DIR) -> dict[str, i
         documents[doc.doc_id] = doc
 
     indexed = {m["doc_id"]: m["fingerprint"] for m in index.get(include=["metadatas"])["metadatas"]}
+    versions = mark_versions(list(documents.values()))
     counts = {"added": 0, "changed": 0, "unchanged": 0, "deleted": 0}
 
     for doc_id in indexed.keys() - documents.keys():
@@ -169,7 +171,7 @@ def update_index(index, embedder, folder: Path = config.DOCS_DIR) -> dict[str, i
         counts["deleted"] += 1
 
     for doc_id, doc in documents.items():
-        mark = fingerprint(doc.path)
+        mark = fingerprint(doc.path, versions[doc_id])
         if indexed.get(doc_id) == mark:
             counts["unchanged"] += 1
             continue
@@ -180,7 +182,7 @@ def update_index(index, embedder, folder: Path = config.DOCS_DIR) -> dict[str, i
         index.add(
             ids=[chunk["id"] for chunk in chunks],
             documents=[chunk["text"] for chunk in chunks],
-            metadatas=[{**chunk["metadata"], "fingerprint": mark} for chunk in chunks],
+            metadatas=[{**chunk["metadata"], **versions[doc_id], "fingerprint": mark} for chunk in chunks],
             embeddings=vectors,
         )
         counts["changed" if doc_id in indexed else "added"] += 1

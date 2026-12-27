@@ -85,3 +85,11 @@ def test_search_returns_best_match_first(index, docs):
     chunks = search("parking zone", index, embedder, top_k=3)
     assert "zone blue" in chunks[0].text
     assert chunks[0].score >= chunks[-1].score
+
+
+def test_a_new_version_marks_the_old_one_as_outdated(index, docs):
+    ingest.update_index(index, FakeEmbedder(), docs)
+    write_doc(docs, "hr-902-c.md", "Lunch is free.", doc_id="HR-902", title="Lunch 2026", version="2.0")
+    ingest.update_index(index, FakeEmbedder(), docs)
+    status = {m["doc_id"]: m["status"] for m in index.get()["metadatas"]}
+    assert (status["HR-901"], status["HR-902"]) == ("outdated", "current")

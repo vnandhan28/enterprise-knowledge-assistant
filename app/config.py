@@ -40,6 +40,7 @@ CHUNK_SIZE = 1000  # largest chunk, in characters
 JOIN_SECTIONS = False  # True: short neighbouring sections share a chunk, up to CHUNK_SIZE
 TABLE_SENTENCES = False  # True: each table row becomes a sentence with its column names
 SEARCH_MODE = "vector"  # "vector" (meaning), "keyword" (BM25) or "hybrid" (both)
+CURRENT_ONLY = False  # True: leave out old policy versions, unless the question asks for them
 RERANK = False  # True: a small model sorts the best chunks again
 RERANK_MODEL = "Xenova/ms-marco-MiniLM-L-6-v2"  # 80 MB, Apache 2.0, runs on the CPU
 RERANK_FROM = 15  # how many chunks the reranker looks at
@@ -47,8 +48,9 @@ TOP_K = 4  # how many chunks are given to the model
 MIN_SCORE = 0.55  # below this similarity, a chunk is ignored. First guess, tuned in step 5.
 
 # Local model, served by Ollama on this machine
-OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434")
-LOCAL_MODEL = os.getenv("LOCAL_MODEL", "qwen2.5:1.5b")
+OLLAMA_URL = os.getenv("OLLAMA_URL") or "http://127.0.0.1:11434"
+# Put a larger model in .env or the environment to run the same app on a stronger machine.
+LOCAL_MODEL = os.getenv("LOCAL_MODEL") or "qwen2.5:1.5b"
 
 # Bigger model and judge, on Groq's free tier. The key is BIG_MODEL_API_KEY in .env.
 # Never add a card or upgrade. Use the same judge for every run: if it is removed, stop and ask.

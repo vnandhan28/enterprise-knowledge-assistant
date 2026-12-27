@@ -10,6 +10,7 @@ from functools import lru_cache
 from rank_bm25 import BM25Okapi
 
 from app import config
+from rag.versions import right_version
 
 # Very common words say nothing about the topic, so keyword search skips them.
 COMMON_WORDS = set(
@@ -27,6 +28,9 @@ class Chunk:
     sensitivity: str
     text: str
     score: float  # closeness in meaning: 1.0 is the same, 0 is unrelated. The cut-off always uses this.
+    status: str = "current"  # or "outdated"
+    from_year: int = 0
+    until_year: int = 9999
 
 
 def vector_search(question: str, index, embedder, limit: int) -> list[Chunk]:
@@ -45,6 +49,9 @@ def vector_search(question: str, index, embedder, limit: int) -> list[Chunk]:
             sensitivity=meta["sensitivity"],
             text=text,
             score=round(1 - distance, 3),  # Chroma returns a distance, where 0 is closest
+            status=meta["status"],
+            from_year=meta["from_year"],
+            until_year=meta["until_year"],
         )
         for text, meta, distance in zip(
             found["documents"][0], found["metadatas"][0], found["distances"][0]
@@ -96,9 +103,10 @@ def rerank(question: str, chunks: list[Chunk], reranker=None) -> list[Chunk]:
 def search(question: str, index, embedder, top_k: int | None = None) -> list[Chunk]:
     """Return the best chunks, best first, using the search settings in config."""
     top_k = top_k or config.TOP_K
-    # Keyword search needs every chunk. That is fine for a few hundred chunks, not for millions.
-    limit = max(top_k, config.RERANK_FROM) if config.SEARCH_MODE == "vector" else index.count()
-    chunks = vector_search(question, index, embedder, limit)
+    # Start from every chunk. That is fine for a few hundred chunks, not for millions.
+    chunks = vector_search(question, index, embedder, index.count())
+    if config.CURRENT_ONLY:
+        chunks = right_version(question, chunks)
     if config.SEARCH_MODE == "keyword":
         chunks = keyword_order(question, chunks)
     elif config.SEARCH_MODE == "hybrid":

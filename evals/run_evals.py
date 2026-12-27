@@ -47,6 +47,7 @@ def current_settings(split: str, chunks_in_index: int) -> dict:
         "join_sections": config.JOIN_SECTIONS,
         "table_sentences": config.TABLE_SENTENCES,
         "search_mode": config.SEARCH_MODE,
+        "current_only": config.CURRENT_ONLY,
         "reranker": config.RERANK_MODEL if config.RERANK else None,
         "rerank_from": config.RERANK_FROM if config.RERANK else None,
         "top_k": config.TOP_K,

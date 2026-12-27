@@ -1,9 +1,10 @@
 """Compares small local models. Only the model changes: the retrieved text and the prompt are the same.
 
-Run one model:     python -m evals.compare_models qwen3:1.7b
-Show the results:  python -m evals.compare_models --report
+Run one model:     python -m evals.compare_models <run> qwen3:1.7b
+Show the results:  python -m evals.compare_models <run> --report
 
-The retrieved text comes from results/version-1. Scoring is plain code only, so nothing leaves this laptop.
+<run> is version-1 or the name of a search setup, such as search/hybrid. Its retrieved text is given to every
+model. The first comparison is saved in results/small-models, the others in small-models-<setup>. Scoring is plain code only, so nothing leaves this laptop.
 """
 
 import ctypes
@@ -14,6 +15,7 @@ import threading
 import time
 from datetime import datetime
 from functools import partial
+from pathlib import Path
 
 import httpx
 
@@ -24,8 +26,6 @@ from evals.run_evals import git, keep_awake, needs_table, read_rows, share, writ
 from rag import generate
 from rag.retrieve import Chunk
 
-SOURCE = config.RESULTS_DIR / "version-1" / "answers.jsonl"
-FOLDER = config.RESULTS_DIR / "small-models"
 
 # Safety limits, fixed before the test.
 SPARE_GB = 0.5  # must be left over after loading
@@ -93,10 +93,15 @@ def prompt_size(row: dict) -> int:
     return sum(len(c.text) for c in used_chunks(row) if c.score >= config.MIN_SCORE)
 
 
-def run_model(model: str) -> int:
+def results_folder(run: str) -> Path:
+    return config.RESULTS_DIR / ("small-models" if run == "version-1" else f"small-models-{Path(run).name}")
+
+
+def run_model(run: str, model: str) -> int:
     questions = {question["id"]: question for question in load_questions("dev")}
-    rows = {row["id"]: row for row in read_rows(SOURCE)}
-    file = FOLDER / f"{model.replace(':', '-')}.json"
+    rows = {row["id"]: row for row in read_rows(config.RESULTS_DIR / run / "answers.jsonl")}
+    folder = results_folder(run)
+    file = folder / f"{model.replace(':', '-')}.json"
     details = next((m for m in ollama("/api/tags")["models"] if m["name"] == model), None)
     if not details:
         sys.exit(f"{model} is not downloaded.")
@@ -143,11 +148,11 @@ def run_model(model: str) -> int:
         watch.stopped = True
         unload_all()
 
-    FOLDER.mkdir(parents=True, exist_ok=True)
+    folder.mkdir(parents=True, exist_ok=True)
     write_json(file, {
         "date": datetime.now().astimezone().isoformat(timespec="seconds"),
         "git_commit": git("rev-parse", "HEAD"),
-        "model": model, "digest": details["digest"], "details": details["details"],
+        "retrieved_text_from": run, "model": model, "digest": details["digest"], "details": details["details"],
         "questions": len(results), "scoring": "plain code only",
         "file_gb": round(size, 2), "model_ram_gb": round(memory, 2),
         "free_before_gb": round(free, 2), "lowest_free_gb": round(watch.lowest, 2),
@@ -165,8 +170,8 @@ def exact_p(better: int, worse: int) -> float:
     return min(1.0, 2 * sum(comb(n, k) for k in range(min(better, worse) + 1)) / 2**n) if n else 1.0
 
 
-def report() -> str:
-    runs = [json.loads(file.read_text(encoding="utf-8")) for file in sorted(FOLDER.glob("*.json"))]
+def report(run: str) -> str:
+    runs = [json.loads(file.read_text(encoding="utf-8")) for file in sorted(results_folder(run).glob("*.json"))]
     questions = {question["id"]: question for question in load_questions("dev")}
     answerable = {key for key, q in questions.items() if q["expected_answer"] != config.NOT_FOUND_REPLY}
     for row in (row for run in runs for row in run["results"]):  # always use the current scoring rules
@@ -195,11 +200,11 @@ def report() -> str:
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--report"]:
-        text = report()
-        (FOLDER / "report.md").write_text(text, encoding="utf-8", newline="\n")
-        print(text)
-    elif len(sys.argv) == 2:
-        sys.exit(run_model(sys.argv[1]))
-    else:
+    if len(sys.argv) != 3:
         sys.exit(__doc__)
+    if sys.argv[2] == "--report":
+        text = report(sys.argv[1])
+        (results_folder(sys.argv[1]) / "report.md").write_text(text, encoding="utf-8", newline="\n")
+        print(text)
+    else:
+        sys.exit(run_model(sys.argv[1], sys.argv[2]))

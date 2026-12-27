@@ -34,6 +34,7 @@ DEFAULTS = {
     "TABLE_SENTENCES": False,
     "SEARCH_MODE": "vector",
     "RERANK": False,
+    "CURRENT_ONLY": False,
     "MIN_SCORE": 0.55,
 }
 SETUPS = {
@@ -47,7 +48,15 @@ SETUPS = {
     "cut-off-0.60": {"MIN_SCORE": 0.60},
     "cut-off-0.65": {"MIN_SCORE": 0.65},
     "table-sentences": {"TABLE_SENTENCES": True},
+    "current-policies": {"CURRENT_ONLY": True},
 }
+NOTE = """# Search setups on the 40 dev questions
+
+- Scored with plain code only. "Not decided" answers count as not correct here.
+- "Better / worse" counts the questions that changed compared with the baseline. A p of 0.05 or more means that the
+  difference is too small to trust.
+- **The best setup could be partly luck.** {setups} setups were tried on only 40 questions, so one of them is likely
+  to look good by chance. Close results are not a reason to choose the more complicated setup."""
 
 
 def use_setup(name: str) -> None:
@@ -147,11 +156,12 @@ def report() -> str:
         rows = {row["id"]: row for row in read_rows(FOLDER / name / "answers.jsonl")}
         return [score_row(q, rows[q["id"]], docs, None) for q in questions], rows
 
+    by_type = []
     base = [s["result"] == "correct" for s in load(BASELINE)[0]]
     lines = [
-        "| Setup | recall@5 | MRR | Correct | 95% interval | Not decided | Table questions | Wrong refusals "
+        "| Setup | recall@5 | MRR | Correct | 95% interval | Not decided | Table questions | Old vs new | Wrong refusals "
         "| Correct refusals | Median time | p95 | Median search time | Better / worse | p |",
-        "|" + "---|" * 14,
+        "|" + "---|" * 15,
     ]
     for name in SETUPS:
         if not (FOLDER / name / "answers.jsonl").exists():
@@ -162,17 +172,24 @@ def report() -> str:
         better = sum(new and not old for new, old in zip(right, base))
         worse = sum(old and not new for new, old in zip(right, base))
         table = share([r for r, score in zip(right, scores) if score["id"] in tables])
+        versions = s["correct_by_type"]["versions"]
+        by_type.append(
+            f"| {name} | " + " | ".join(f"{t['yes']}/{t['of']}" for t in s["correct_by_type"].values()) + " |"
+        )
         search_times = sorted(row["search_seconds"] for row in rows.values())
         lines.append(
             f"| {name} | {s['recall_at_5']['mean']:.2f} | {s['mrr']['mean']:.2f} "
             f"| {s['correct']['yes']}/{s['correct']['of']} | {s['correct']['low']:.0%} to {s['correct']['high']:.0%} "
             f"| {s['unclear']} | {table['yes']}/{table['of']} "
+            f"| {versions['yes']}/{versions['of']} "
             f"| {s['wrong_refusals']['yes']}/{s['wrong_refusals']['of']} "
             f"| {s['correct_refusals']['yes']}/{s['correct_refusals']['of']} "
             f"| {s['seconds_median']} s | {s['seconds_p95']} s | {search_times[len(search_times) // 2]:.2f} s "
             f"| {better} / {worse} | {exact_p(better, worse):.2f} |"
         )
-    return "\n".join(lines) + "\n"
+    kinds = list(dict.fromkeys(question["type"].replace("_", " ") for question in questions))
+    header = ["", "Correct by question type:", "", f"| Setup | {' | '.join(kinds)} |", "|" + "---|" * (len(kinds) + 1)]
+    return "\n".join([NOTE.format(setups=len(by_type)), "", *lines, *header, *by_type]) + "\n"
 
 
 def main() -> None:
