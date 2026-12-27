@@ -6,7 +6,8 @@ Run some of them:         python -m evals.compare_search keyword hybrid
 Only rebuild the table:   python -m evals.compare_search --report
 Ask the judge (best two): python -m evals.run_evals search/<name> --rescore --judge
 
-Scoring is plain code only. If two setups give the model exactly the same prompt, its saved reply and
+The saved step 5 runs were made before the permission filter existed (commit bcbaeb2 or earlier). A new
+run uses the filter, so do not mix the two. Scoring is plain code only. If two setups give the model exactly the same prompt, its saved reply and
 time are used again, because the model always gives the same reply to the same prompt.
 """
 
@@ -97,7 +98,7 @@ class SavedReplies:
 
 def answer_one(question: dict, index, embedder, model: SavedReplies) -> dict:
     start = time.perf_counter()
-    chunks = search(question["question"], index, embedder, SEARCH_DEPTH)
+    chunks = search(question["question"], index, embedder, question["role"], SEARCH_DEPTH)
     search_seconds = time.perf_counter() - start
     model.seconds_saved = 0.0
     answer = generate.answer_question(question["question"], chunks[: config.TOP_K], model)
@@ -120,7 +121,7 @@ def run_setup(name: str, questions: list[dict], docs: dict, embedder, model: Sav
     splitting = f"{config.CHUNK_SIZE}-{config.JOIN_SECTIONS}-{config.TABLE_SENTENCES}"
     index = open_index(config.STORAGE_DIR / "search-tests" / splitting)
     update_index(index, embedder)
-    search("Hello", index, embedder)  # load everything before timing
+    search("Hello", index, embedder, "hr")  # load everything before timing
     if config.RERANK:
         get_reranker()
 

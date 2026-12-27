@@ -50,7 +50,7 @@ def test_every_mode_finds_the_right_document(tmp_path, monkeypatch, mode):
     write_doc(folder, "hr-902-c.md", "Lock your screen.", doc_id="HR-902", title="Security")
     index = ingest.open_index(tmp_path / "index")
     ingest.update_index(index, FakeEmbedder(), folder)
-    assert search("lunch money", index, FakeEmbedder())[0].doc_id == "HR-901"
+    assert search("lunch money", index, FakeEmbedder(), "hr")[0].doc_id == "HR-901"
 
 
 def test_table_rows_become_sentences():

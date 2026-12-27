@@ -35,7 +35,7 @@ memory, and there is no limit on wrong attempts. The server does decide the role
 Other commands:
 
 ```powershell
-.\.venv\Scripts\python.exe -m rag.generate "How many days of annual leave do I get?"   # ask without the page
+.\.venv\Scripts\python.exe -m rag.generate hr "How many days of annual leave do I get?"   # ask without the page
 .\.venv\Scripts\python.exe -m rag.documents   # check the documents
 .\.venv\Scripts\python.exe -m pytest          # run the tests
 ```

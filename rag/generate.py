@@ -1,6 +1,7 @@
 """Answers a question from the retrieved chunks, using the local model.
 
-Run:  python -m rag.generate "How many days of annual leave do I get?"
+Run:  python -m rag.generate hr "How many days of annual leave do I get?"
+The first word is the role to search as. This is a developer tool: users go through the API.
 """
 
 import json
@@ -131,16 +132,16 @@ def answer_question(question: str, chunks: list[Chunk], call_model=call_ollama) 
 def main() -> None:
     from rag.ingest import get_embedder, open_index
 
-    question = " ".join(sys.argv[1:]).strip()
-    if not question:
-        sys.exit('Usage: python -m rag.generate "your question"')
+    role, question = "".join(sys.argv[1:2]), " ".join(sys.argv[2:]).strip()
+    if role not in config.ROLES or not question:
+        sys.exit(f'Usage: python -m rag.generate <{"|".join(config.ROLES)}> "your question"')
     index = open_index()
     if index.count() == 0:
         sys.exit("The index is empty. Run: python -m rag.ingest")
     embedder = get_embedder()
 
     start = time.perf_counter()
-    chunks = search(question, index, embedder)
+    chunks = search(question, index, embedder, role)
     search_time = time.perf_counter() - start
     try:
         answer = answer_question(question, chunks)

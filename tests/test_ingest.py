@@ -82,7 +82,7 @@ def test_chunks_of_deleted_files_are_removed(index, docs):
 def test_search_returns_best_match_first(index, docs):
     embedder = FakeEmbedder()
     ingest.update_index(index, embedder, docs)
-    chunks = search("parking zone", index, embedder, top_k=3)
+    chunks = search("parking zone", index, embedder, "hr", top_k=3)
     assert "zone blue" in chunks[0].text
     assert chunks[0].score >= chunks[-1].score
 

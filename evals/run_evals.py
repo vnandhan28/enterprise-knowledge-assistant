@@ -48,6 +48,7 @@ def current_settings(split: str, chunks_in_index: int) -> dict:
         "table_sentences": config.TABLE_SENTENCES,
         "search_mode": config.SEARCH_MODE,
         "current_only": config.CURRENT_ONLY,
+        "permission_filter": True,
         "reranker": config.RERANK_MODEL if config.RERANK else None,
         "rerank_from": config.RERANK_FROM if config.RERANK else None,
         "top_k": config.TOP_K,
@@ -77,7 +78,7 @@ def write_json(file, data) -> None:
 def answer_one(question: dict, find, call_model) -> dict:
     """Search, answer and time one question."""
     start = time.perf_counter()
-    chunks = find(question["question"])
+    chunks = find(question)
     answer = generate.answer_question(question["question"], chunks[: config.TOP_K], call_model)
     return {
         "id": question["id"],
@@ -230,7 +231,7 @@ def answer_all(questions: list[dict], split: str, folder) -> tuple[dict, dict]:
         embedder = get_embedder()
         generate.call_ollama([{"role": "user", "content": "Hi"}], {"type": "object"})  # load the model first
         for number, question in enumerate(todo, 1):
-            row = answer_one(question, lambda text: search(text, index, embedder, SEARCH_DEPTH), generate.call_ollama)
+            row = answer_one(question, lambda q: search(q["question"], index, embedder, q["role"], SEARCH_DEPTH), generate.call_ollama)
             rows[row["id"]] = row
             with answers_file.open("a", encoding="utf-8", newline="\n") as out:
                 out.write(json.dumps(row, ensure_ascii=False) + "\n")

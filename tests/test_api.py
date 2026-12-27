@@ -20,7 +20,7 @@ def client(monkeypatch, tmp_path):
     monkeypatch.setattr(config, "LOGS_DIR", tmp_path)
     chunk = Chunk("HR-008", "Salary bands 2026", "2.0", "2026-01-15", "restricted", SECRET_TEXT, 0.8)
     monkeypatch.setattr(
-        api, "answer", lambda question: Answer("17,900 AED", ["HR-008"], True, [chunk], "fake-model", 10, 5)
+        api, "answer", lambda question, role: Answer("17,900 AED", ["HR-008"], True, [chunk], "fake-model", 10, 5)
     )
     return TestClient(api.app)
 
@@ -77,7 +77,7 @@ def test_empty_and_very_long_questions(client, question, words):
 
 
 def test_ollama_not_running_gives_a_clear_message(client, monkeypatch):
-    def fail(question):
+    def fail(question, role):
         raise httpx.ConnectError("refused")
 
     monkeypatch.setattr(api, "answer", fail)

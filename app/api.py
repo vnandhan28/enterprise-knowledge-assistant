@@ -38,9 +38,9 @@ def current_session(token: HTTPAuthorizationCredentials | None = Depends(read_to
     return session
 
 
-def answer(question: str) -> generate.Answer:
-    """Search, then generate. Kept separate so that tests can replace it."""
-    chunks = retrieve.search(question, ingest.open_index(), ingest.get_embedder())
+def answer(question: str, role: str) -> generate.Answer:
+    """Search as this role, then generate. Kept separate so that tests can replace it."""
+    chunks = retrieve.search(question, ingest.open_index(), ingest.get_embedder(), role)
     return generate.answer_question(question, chunks)
 
 
@@ -78,7 +78,7 @@ def ask(request: AskRequest, session: auth.Session = Depends(current_session)) -
 
     start = time.perf_counter()
     try:
-        result = answer(question)
+        result = answer(question, session.role)
     except httpx.HTTPError as error:
         logger.error("The model did not answer: %s", type(error).__name__)
         raise HTTPException(503, "The language model is not available right now. Please try again later.")

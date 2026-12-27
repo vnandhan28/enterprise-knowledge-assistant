@@ -138,6 +138,8 @@ def make_chunks(doc: Document, limit: int | None = None) -> list[dict]:
                         "heading": heading,
                         "department": doc.department,
                         "allowed_roles": ",".join(doc.allowed_roles),
+                        # One yes/no tag per role, because the index can filter on these.
+                        **{f"role_{role}": role in doc.allowed_roles for role in config.ROLES},
                         "sensitivity": doc.sensitivity,
                         "version": doc.version,
                         "updated_at": doc.updated_at,
@@ -149,7 +151,7 @@ def make_chunks(doc: Document, limit: int | None = None) -> list[dict]:
 
 def fingerprint(path: Path, version_mark: dict) -> str:
     """Changes when the file, its version status, the way of splitting or the embedding model changes."""
-    settings = f"{config.CHUNK_SIZE}|{config.JOIN_SECTIONS}|{config.TABLE_SENTENCES}|{config.EMBED_MODEL}|{version_mark}|"
+    settings = f"{config.ROLES}|{config.CHUNK_SIZE}|{config.JOIN_SECTIONS}|{config.TABLE_SENTENCES}|{config.EMBED_MODEL}|{version_mark}|"
     return hashlib.sha256(settings.encode() + path.read_bytes()).hexdigest()
 
 

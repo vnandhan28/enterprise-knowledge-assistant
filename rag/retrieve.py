@@ -1,6 +1,7 @@
-"""Finds the chunks that best match a question.
+"""Finds the chunks that best match a question, only in documents that the user's role may read.
 
-Permission filtering is added in step 6. Until then, every document can be found.
+The permission filter is part of the index query. Everything after it (keyword search, choosing the
+version, ranking, the model) only gets chunks that the role may read. No tag means no access.
 """
 
 import re
@@ -33,11 +34,21 @@ class Chunk:
     until_year: int = 9999
 
 
-def vector_search(question: str, index, embedder, limit: int) -> list[Chunk]:
-    """Return the chunks that are closest in meaning, best first."""
+def may_read(role: str, meta: dict) -> bool:
+    """Check the permission tags of one chunk. A missing or unclear tag means no."""
+    allowed = str(meta.get("allowed_roles") or "").split(",")
+    return role in config.ROLES and role in allowed and meta.get(f"role_{role}") is True
+
+
+def vector_search(question: str, index, embedder, role: str) -> list[Chunk]:
+    """Return every chunk that the role may read, closest in meaning first."""
+    if role not in config.ROLES or index.count() == 0:
+        return []
     found = index.query(
         query_embeddings=[embedder.embed_question(question)],
-        n_results=limit,
+        # Every permitted chunk is ranked. That is fine for a few hundred chunks, not for millions.
+        n_results=index.count(),
+        where={f"role_{role}": True},
         include=["documents", "metadatas", "distances"],
     )
     return [
@@ -56,6 +67,7 @@ def vector_search(question: str, index, embedder, limit: int) -> list[Chunk]:
         for text, meta, distance in zip(
             found["documents"][0], found["metadatas"][0], found["distances"][0]
         )
+        if may_read(role, meta)  # checked again, in case the filter above ever breaks
     ]
 
 
@@ -100,11 +112,10 @@ def rerank(question: str, chunks: list[Chunk], reranker=None) -> list[Chunk]:
     return [chunk for _, chunk in sorted(zip(scores, chunks), key=lambda pair: -pair[0])]
 
 
-def search(question: str, index, embedder, top_k: int | None = None) -> list[Chunk]:
-    """Return the best chunks, best first, using the search settings in config."""
+def search(question: str, index, embedder, role: str, top_k: int | None = None) -> list[Chunk]:
+    """Return the best chunks that this role may read, best first, using the search settings in config."""
     top_k = top_k or config.TOP_K
-    # Start from every chunk. That is fine for a few hundred chunks, not for millions.
-    chunks = vector_search(question, index, embedder, index.count())
+    chunks = vector_search(question, index, embedder, role)
     if config.CURRENT_ONLY:
         chunks = right_version(question, chunks)
     if config.SEARCH_MODE == "keyword":
