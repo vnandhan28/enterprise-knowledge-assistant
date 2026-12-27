@@ -29,7 +29,8 @@ approve or guess for me, even in auto mode.
    myself. I will not paste the key in chat.
 3. Step 4, answer scoring: give me 30 answers to score, without showing me the judge's scores first.
 4. Steps 8 and 9: ask before pushing to GitHub, then give me the Kaggle steps and wait for the results.
-5. Step 10: ask before the final push and release, then ask me to record the demo.
+   Step 8 also: if Kaggle's rules do not clearly allow a temporary app link, stop and ask me.
+5. Step 10: give me a short demo script and ask me to record the demo. Ask before the final push and release.
 6. Any time something costs money, weakens security, deletes my files or changes the plan.
 
 ## My machine
@@ -55,10 +56,19 @@ Answer:  Gradio -> FastAPI -> identify user -> filtered search -> gateway -> ans
 | Vector index | Chroma, stored on disk |
 | Embeddings | A small English model through `fastembed` (avoids installing PyTorch) |
 | Keyword search | BM25 |
-| Local model | Ollama, `qwen2.5:1.5b`, chosen by testing in step 4. Step 8 uses larger `qwen2.5` models |
+| Local model | Ollama. `qwen2.5:1.5b` on the laptop, a larger `qwen2.5` model on Kaggle. Set by `LOCAL_MODEL` |
 | Bigger model | A free API tier, chosen in step 4 |
 | Gateway | LiteLLM as a Python library, plus our own routing rules |
 | Tests | pytest |
+
+### Demo
+
+- There is no hosted app. The repo shows a recorded demo, made on Kaggle with the best model that fits, 14B or larger.
+- The model is a setting, so the same code runs with 1.5B on the laptop or a larger model on Kaggle.
+- On Kaggle, Ollama runs inside the notebook. That model counts as the local model for restricted text.
+- The temporary app link always needs the login, shows only the fictional documents, and is shut down after recording.
+  Check Kaggle's current rules on temporary links before using one.
+- The demo setup is part of the final test results, so the demo and the numbers match.
 
 If a tool here is outdated or does not fit the laptop, tell me and suggest one replacement.
 
@@ -71,7 +81,7 @@ gateway/      router.py, client.py, cache.py, costs.py
 evals/        questions.jsonl, run_evals.py, metrics.py
 data/docs/    fictional company documents
 results/      evaluation outputs, committed to git
-kaggle/       GPU scripts and requirements-kaggle.txt
+kaggle/       GPU scripts, demo notebook and requirements-kaggle.txt
 docs/         decisions.md
 tests/
 ```
@@ -95,6 +105,7 @@ tests/
 - Tune on the `dev` questions only. Do not look at `test` results until the settings are final.
 - Report bad results too. If routing does not help, say so.
 - Call costs "estimated". State the price source and the date it was checked.
+- Name the model used in the demo in one small caption under it. Never suggest that the demo runs on the laptop.
 - Describe this as a realistic prototype with fictional data, never as a system a company uses.
 
 ### Code and git
@@ -106,7 +117,7 @@ tests/
 
 ## Out of scope
 
-Arabic, fine-tuning, multi-agent systems, Kafka, Kubernetes and React. Suggest them only as future work.
+A hosted app, Arabic, fine-tuning, multi-agent systems, Kafka, Kubernetes and React. Suggest them only as future work.
 
 ## Progress
 
@@ -120,6 +131,6 @@ Update this list at the end of each step. Also update `progress.md` (short hando
 - [ ] 5 Better search
 - [ ] 6 Access control
 - [ ] 7 Gateway and routing
-- [ ] 8 Kaggle comparison
+- [ ] 8 Kaggle comparison and demo notebook
 - [ ] 9 Final results and README
 - [ ] 10 Release and resume

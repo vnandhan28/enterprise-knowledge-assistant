@@ -146,6 +146,10 @@ Test one change at a time against the baseline:
 3. keyword + vector search combined
 4. adding a small reranker that runs on CPU
 5. the score cut-off for saying "couldn't find"
+6. each table row turned into a sentence that includes its column names
+
+Report table questions separately. At the end, compare qwen2.5:1.5b and qwen3:1.7b once more on dev, with
+the final search setup.
 
 Make one table with recall@5, MRR, answer score, wrong refusals and speed for each.
 Keep a change only if the gain is worth the extra time. Tell me when a difference is too small to trust.
@@ -204,13 +208,13 @@ If our router does not beat random routing, tell me plainly and show why.
 
 ---
 
-## Step 8: Bigger models on Kaggle
+## Step 8: Bigger models and the demo on Kaggle
 
 ```
 Step 8: compare model sizes on a free Kaggle GPU.
 
 1. Make a Kaggle notebook and script that clone my repo and run the evals with 1.5B, 7B and 14B models
-   from the same family. Use 4-bit versions where needed.
+   from the qwen2.5 family, and a larger one if it fits. Use 4-bit versions where needed.
 2. Keep requirements-kaggle.txt without PyTorch, so Kaggle's GPU version is used.
 3. Give every model the same prompts and the same retrieved chunks, so only the model changes.
 4. Make runs resumable, because sessions can stop. Save the settings, GPU type and versions.
@@ -218,9 +222,19 @@ Step 8: compare model sizes on a free Kaggle GPU.
 6. Give me exact steps for Kaggle, including how to bring the results back into the repo.
 
 Then add a table comparing quality and speed. Do not compare laptop speed with GPU speed as if equal.
+
+Demo notebook. There is no hosted app: the repo shows a recorded demo made on Kaggle.
+7. First check Kaggle's current rules on temporary app links. If they are not clearly allowed, stop and ask me.
+8. Make a second notebook that runs the full app (API, search, access control and Gradio) with the best
+   model that fits, 14B or larger. Use the same code as on the laptop. Only the model setting changes.
+9. Protect the temporary link: login required, new random demo passwords for each session, only the page is
+   shared and not the API, only the fictional documents, and no keys printed in the notebook.
+10. End with a cell that shuts down the link, the app and Ollama, and check that the link no longer works.
+11. Save the exact settings of the demo, so step 9 can test the same setup.
 ```
 
-**Done when:** results for all three sizes are in `results/`.
+**Done when:** results for all three sizes are in `results/`, and the demo notebook has run once from start to
+shutdown.
 
 ---
 
@@ -233,17 +247,16 @@ Step 9: final results.
    - the first basic version
    - the final version with always small, always big, random and routed models
    - the Kaggle model sizes, using the same settings
+   - the demo setup from step 8, with exactly the same model and settings, so the demo and the numbers match
    Do not change anything after seeing these results.
-2. Write the README in this order:
-   - one-sentence summary and a demo GIF
-   - the business problem
-   - main results table, before vs after, generated from results/
+2. Write a short, clean README in this order:
+   - demo GIF, with one small caption that names the model used (leave a place for it until step 10)
+   - what it does
+   - main results, before vs after, generated from results/, with the main limitations in one or two lines
    - architecture diagram
-   - how access control works
-   - cost and quality comparison
-   - what failed, and the limitations
    - how to run it from a fresh clone
-3. Every number must match a file in results/. Write a script that checks this.
+   Put the details in docs/results.md and link to it: access control, cost and quality, what failed, limitations.
+3. Every number in the README and docs/results.md must match a file in results/. Write a script that checks this.
 4. Review the README as a sceptical senior engineer. List anything unclear or overstated, then fix it.
 ```
 
@@ -259,8 +272,9 @@ Step 10: release.
 1. Add GitHub Actions to run formatting checks and tests on every push. No models or keys needed.
 2. Search all files and the full git history for secrets, private paths and personal data.
 3. Clone the repo into a new folder and follow the README exactly. Fix anything that breaks.
-4. Give me a two-minute demo script: a normal question, HR vs IT on salaries, an "I don't know" case,
-   the usage page and the results table.
+4. Give me a short script to record the demo on Kaggle: a normal question, HR vs IT on salaries, an
+   "I don't know" case and the usage page. Say what to click and type, and remind me to shut the link down.
+   Then turn my recording into a small GIF for the README, with its caption.
 5. Write three resume bullets and a short LinkedIn post, using only numbers from results/.
 6. Suggest a repo description and topics, then ask me before you push and create release v1.0.
 ```

@@ -148,3 +148,13 @@ Rules, fixed before the first run:
 
 Chunk sizes above 1,000 characters were left out, because no section is longer than 720: the chunks would be the
 same. The larger option joins the sections of a document instead, which gives one chunk per document.
+
+## 11. Recorded demo instead of a hosted app (steps 8 to 10)
+
+- **Options:** a hosted app, or a recorded demo made on a free Kaggle GPU.
+- **Choice, made by the user on 2026-12-27:** a recorded demo with a larger model on Kaggle, 14B or more.
+  `qwen2.5:1.5b` stays the model for local development.
+- **How:** the model is a setting, so the same code runs in both places. The demo setup is also part of the final
+  test results, and a caption names the model, so nobody thinks the demo shows the laptop version.
+- **Safety:** the temporary link needs the login, shows only fictional documents and is shut down after recording.
+- **Restricted text:** on Kaggle the model runs inside the notebook, so it counts as the local model there.
