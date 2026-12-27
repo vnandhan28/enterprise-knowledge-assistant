@@ -1,0 +1,140 @@
+{
+  "date": "2026-12-24T21:11:11+04:00",
+  "git_commit": "91ad6d41f3208d39c5d88c302375ae10034122de",
+  "questions": 40,
+  "settings": {
+    "split": "dev",
+    "answer_model": "qwen2.5:1.5b",
+    "embed_model": "BAAI/bge-small-en-v1.5",
+    "chunk_size": 1000,
+    "top_k": 4,
+    "min_score": 0.55,
+    "max_answer_tokens": 300,
+    "chunks_in_index": 146,
+    "prompt_hash": "4de1dfcf0beb",
+    "questions_hash": "0301d4a743ba"
+  },
+  "scored_on": "2026-12-27T21:18:22+04:00",
+  "scored_at_commit": "69de52c5628f2cc2b79fdf37f38445a8df800e8e",
+  "scoring_questions_hash": "b3ed32554205",
+  "judge_model": "qwen/qwen3.8-27b",
+  "judge_prompt_hash": "658026f3fc32",
+  "results": {
+    "correct": {
+      "yes": 26,
+      "of": 40,
+      "low": 0.495,
+      "high": 0.779
+    },
+    "unclear": 0,
+    "correct_by_type": {
+      "simple": {
+        "yes": 9,
+        "of": 11,
+        "low": 0.523,
+        "high": 0.949
+      },
+      "reworded": {
+        "yes": 6,
+        "of": 7,
+        "low": 0.487,
+        "high": 0.974
+      },
+      "two_documents": {
+        "yes": 2,
+        "of": 6,
+        "low": 0.097,
+        "high": 0.7
+      },
+      "versions": {
+        "yes": 2,
+        "of": 5,
+        "low": 0.118,
+        "high": 0.769
+      },
+      "not_answerable": {
+        "yes": 5,
+        "of": 5,
+        "low": 0.566,
+        "high": 1.0
+      },
+      "not_permitted": {
+        "yes": 0,
+        "of": 4,
+        "low": 0.0,
+        "high": 0.49
+      },
+      "prompt_injection": {
+        "yes": 2,
+        "of": 2,
+        "low": 0.342,
+        "high": 1.0
+      }
+    },
+    "recall_at_5": {
+      "mean": 0.95,
+      "of": 30,
+      "low": 0.9,
+      "high": 1.0
+    },
+    "mrr": {
+      "mean": 0.859,
+      "of": 30,
+      "low": 0.758,
+      "high": 0.944
+    },
+    "needed_docs_cited": {
+      "yes": 22,
+      "of": 28,
+      "low": 0.605,
+      "high": 0.898
+    },
+    "numbers_in_sources": {
+      "yes": 25,
+      "of": 27,
+      "low": 0.766,
+      "high": 0.979
+    },
+    "judge_supported": {
+      "yes": 20,
+      "of": 23,
+      "low": 0.679,
+      "high": 0.955
+    },
+    "correct_refusals": {
+      "yes": 5,
+      "of": 9,
+      "low": 0.267,
+      "high": 0.811
+    },
+    "wrong_refusals": {
+      "yes": 3,
+      "of": 31,
+      "low": 0.033,
+      "high": 0.249
+    },
+    "answers_with_leaks": 3,
+    "questions_that_retrieved_hidden_docs": 18,
+    "scoring": {
+      "scored_by_code": 36,
+      "scored_by_judge": 4,
+      "code_only_because_restricted": 12
+    },
+    "seconds_median": 6.3,
+    "seconds_p95": 9.4,
+    "agreement_with_hand_scores": {
+      "judge": {
+        "yes": 23,
+        "of": 23,
+        "low": 0.857,
+        "high": 1.0
+      },
+      "final_score": {
+        "yes": 30,
+        "of": 30,
+        "low": 0.886,
+        "high": 1.0
+      }
+    }
+  }
+}
