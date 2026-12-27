@@ -9,10 +9,8 @@ the setting `LOCAL_MODEL`. A model inside the private Kaggle notebook counts as 
 **Rules:** decisions 7 to 12. Step 7 keeps gpt-oss-120b. Never commit AGENTS.md (made by Codex).
 
 ## Done
-- 0 Setup, 1 Documents (81 files), 2 Basic RAG, 3 API, demo login and web page
-- 4 Evals: 100 approved questions (40 dev, 60 test), scoring, judge, version 1, small model choice
-- 5 Better search: 13 setups compared in `results/search/report.md`
-- 6 Access control: filter inside the search, attacks in `results/security_tests.md`
+- 0 Setup, 1 Documents (81 files), 2 Basic RAG, 3 API, demo login and web page. 4 Evals: 100 approved questions (40 dev, 60 test), scoring, judge, version 1, small model choice
+- 5 Better search: 13 setups compared in `results/search/report.md`. 6 Access control: filter inside the search, attacks in `results/security_tests.md`
 
 ## How to run
 - App: `.\start.ps1`, then http://127.0.0.1:7860. Demo passwords are in `.env` (random, not in git).
