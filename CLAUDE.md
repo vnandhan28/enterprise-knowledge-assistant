@@ -55,7 +55,7 @@ Answer:  Gradio -> FastAPI -> identify user -> filtered search -> gateway -> ans
 | Vector index | Chroma, stored on disk |
 | Embeddings | A small English model through `fastembed` (avoids installing PyTorch) |
 | Keyword search | BM25 |
-| Local model | Ollama, `qwen2.5:1.5b` to start |
+| Local model | Ollama, `qwen2.5:1.5b`, chosen by testing in step 4. Step 8 uses larger `qwen2.5` models |
 | Bigger model | A free API tier, chosen in step 4 |
 | Gateway | LiteLLM as a Python library, plus our own routing rules |
 | Tests | pytest |
@@ -116,7 +116,7 @@ Update this list at the end of each step. Also update `progress.md` (short hando
 - [x] 1 Documents
 - [x] 2 Basic RAG
 - [x] 3 API and UI
-- [ ] 4 Evals
+- [x] 4 Evals
 - [ ] 5 Better search
 - [ ] 6 Access control
 - [ ] 7 Gateway and routing

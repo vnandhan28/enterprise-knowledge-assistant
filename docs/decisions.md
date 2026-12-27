@@ -104,3 +104,33 @@ local, and 1 finds nothing. This was measured with the current search and a simu
 - **How to report it:** 21 of 23 is the judge's agreement before the fix. Agreement after the fix is not an
   independent check, because the hand scores helped to shape it. The first scoring is kept in
   `results/version-1/*_first.*`.
+
+## 9. Small local model, chosen by testing (step 4)
+
+- **Options:** `qwen2.5:1.5b`, `qwen3:1.7b`, `qwen3.5:2b`, `qwen3.5:4b`. All have an Apache 2.0 licence.
+- **Choice, made by the user on 2026-12-27:** keep `qwen2.5:1.5b`.
+- **Reason:** the quality differences are too small to trust, and it leaves the most free memory for the browser
+  and a reranker.
+- **Method:** the same 40 dev questions, retrieved text and prompt, thinking off, one model at a time, plain-code
+  scoring only. The judge was not used, so "not decided" answers count as not correct.
+
+| Model | Correct | 95% interval | Not decided | Tables | Wrong refusals | Median time | Model RAM | Lowest free RAM | Better / worse | p |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `qwen2.5:1.5b` (4-bit) | 26/40 | 50% to 78% | 6 | 4/10 | 2/30 | 5.7 s | 1.09 GB | 1.13 GB | - | - |
+| `qwen3:1.7b` (4-bit) | 28/40 | 55% to 82% | 4 | 7/10 | 1/30 | 8.3 s | 1.76 GB | 0.29 GB | 4 / 2 | 0.69 |
+| `qwen3.5:2b` (8-bit) | 27/40 | 52% to 80% | 5 | 5/10 | 1/30 | 18.4 s | 2.21 GB | 0.0 GB | 4 / 3 | 1.00 |
+| `qwen3.5:2b-q4_K_M` (4-bit) | not tested | | | | | | | | | |
+| `qwen3.5:4b` | not tested | | | | | | | | | |
+
+"Better / worse" counts the questions where the model did better or worse than `qwen2.5:1.5b`. A p below 0.05 would
+be unlikely to be luck. Source: `results/small-models/`.
+
+- **Skipped models:** the 4-bit `qwen3.5:2b` needs 2.3 GB of free memory and about 1.4 GB was free. `qwen3.5:4b`
+  needs 3.6 GB and at most 3.0 GB was free. So nothing is known about their quality here.
+- **Timing caveats:** the times are not fully comparable. `qwen3:1.7b` started with 1.84 GB free and `qwen3.5:2b`
+  used up all free memory for a moment, so both may be slower here than they normally are. The
+  `qwen2.5:1.5b` time comes from a run with 2.89 GB free. The other two could not be timed again, because
+  Windows maintenance was using the memory.
+- **Tables:** `qwen3:1.7b` did better on 3 table questions and worse on none. This is also not proof (p = 0.25), so
+  both models are compared once more at the end of step 5, with the final search setup.
+- **Step 8** uses larger models of the `qwen2.5` family.
