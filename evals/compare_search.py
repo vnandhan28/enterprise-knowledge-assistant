@@ -8,7 +8,8 @@ Ask the judge (best two): python -m evals.run_evals search/<name> --rescore --ju
 
 The saved step 5 runs were made before the permission filter existed (commit bcbaeb2 or earlier). A new
 run uses the filter, so do not mix the two. Scoring is plain code only. If two setups give the model exactly the same prompt, its saved reply and
-time are used again, because the model always gives the same reply to the same prompt.
+time are used again. This saves time and keeps chance differences out of the table. The model is not perfectly
+repeatable: its reply can depend a little on what it was asked before, even with temperature 0.
 """
 
 import json

@@ -226,3 +226,18 @@ Written before the judge scored the best two setups (`current-policies` and `cur
 - **Known limits:** the small model sometimes gives a wrong answer from a permitted document instead of saying that it
   found nothing, for example "45 days" to a question about salary. The number check does not catch wrong yes or no
   answers, or real numbers used in the wrong place.
+
+**Why "not answerable" fell from 5/5 to 3/5 (checked on 2026-12-28).** It is a weakness of the small model:
+- **Q076 (salary bank):** the model got exactly the same prompt as before the filter, but answered differently. Asked 7
+  more times, it always gave a wrong answer, with two different wordings. The earlier correct refusal was luck.
+- **Q083 (parking cost):** the filter removed an IT document that HR may not read, so another chunk took its place.
+  The model then used "Parking and road tolls: Actual cost" from the expense policy. The reranker had the same effect
+  in step 5. The filter is right: the old answer depended on text that HR must not see.
+- **The model is not perfectly repeatable:** 1 of 24 identical prompts got another answer in the next run, even with
+  temperature 0. A difference of one question between two runs can therefore be pure chance.
+- **Rule that was tried on 653 saved dev answers:** refuse an answer if the cited documents do not contain its words.
+  The mildest version refuses 4 correct answers to stop 3 wrong ones, and it stops Q083 but not Q076. A stricter one
+  refuses 8 correct answers to stop 5 wrong ones.
+- **Decision:** no change, because there is no clean and general fix. It stays a known limitation: the small model
+  sometimes answers from a related text instead of saying that it found nothing. Step 7 will show whether the bigger
+  model does better.

@@ -1,8 +1,9 @@
 # Progress (session handover)
 
-**Current step:** 7, gateway and routing. Steps 0 to 6 are complete.
-**Next action:** build `gateway/` with LiteLLM: restricted chunks stay local, timeout, retries, fallback, cache, costs.
-Then the router and the dev comparison (always small, always big, random, routed). Judge limit: 100 calls a day.
+**Current step:** steps 0 to 6 are complete. Step 7 (gateway and routing) has not been started.
+**Exact next action:** when the user says go, reread step 7 in PROMPTS.md. First write `gateway/client.py` with LiteLLM:
+restricted chunks go to the local model only, also as a fallback, plus timeout and limited retries, with tests that
+use fakes. Then cache, costs, router and the dev comparison. Groq allows 100 judge calls a day, 16 used on 2026-12-28.
 **Demo plan (decision 11):** no hosted app. Recorded demo on Kaggle with a 14B or larger qwen2.5 model. The model is
 the setting `LOCAL_MODEL`. A model inside the private Kaggle notebook counts as local (agreed by the user).
 **Rules:** decisions 7 to 12. Step 7 keeps gpt-oss-120b. Never commit AGENTS.md (made by Codex).
@@ -27,7 +28,8 @@ the setting `LOCAL_MODEL`. A model inside the private Kaggle notebook counts as 
 ## Latest results (dev questions)
 - Version 1: 26 of 40 correct, 95% interval 50% to 78%. Judge agreed with the user on 21 of 23.
 - Step 5: 28 of 40 with current policies only. Not proof (p = 0.50). qwen3:1.7b got 30 of 40, also not proof.
-- Step 6: 29 of 40 with the permission filter, no leaks. Not answerable fell from 5/5 to 3/5.
+- Step 6: 29 of 40 with the permission filter, no leaks. Not answerable fell from 5/5 to 3/5: a small model
+  weakness without a clean fix, see decision 12. One question of difference between runs can be chance.
 
 ## Known problems
 - Only about 0.5 GB RAM is free with Chrome open. Never load two models.
