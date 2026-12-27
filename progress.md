@@ -1,15 +1,13 @@
 # Progress (session handover)
 
-**Current step:** 4, evals. Version 1 is answered, judged (23 of 23) and hand-scored (30 answers).
-**Hand scores:** `results/version-1/hand_scores.json`. The user's rule: a missing needed detail is wrong.
-The judge agrees on 21 of 23. The code does not fully follow the rule, because some key facts are incomplete.
-**Waiting for the user:** (1) decisions on the scoring rule and on scores 21, 29 and 30, (2) apps closed.
-**Next action, in this order:**
-1. Change no scoring before the user answers. Then fix the rule, rescore version 1 and rerun the judge.
-2. Run `python -m evals.compare_models <model>` for each of the four small models, one at a time.
-3. Recommend one, say why each version 1 answer was wrong (search or model), and wait for the choice.
-4. Rerun the full baseline as `version-2`. Record it in decisions.md and CLAUDE.md. Step 8 uses that family.
-**Rules:** decision 7 for Groq. Step 7 keeps gpt-oss-120b, with no other Groq models.
+**Current step:** 4, evals. Version 1 is final: `results/version-1/summary.json`. Small models are compared.
+**Waiting for the user:** choice of the small model (recommended: qwen3:1.7b). See `results/small-models/report.md`.
+**Next action after the choice:**
+1. Set `LOCAL_MODEL` in `app/config.py` (and `.env` if it is there). Record it in decisions.md and CLAUDE.md.
+2. Rerun the full baseline: `python -m evals.run_evals version-2 --judge`. Then finish step 4, go to step 5.
+3. Step 8 uses larger models of the same family.
+**Not tested, not enough memory:** qwen3.5:4b, and the 4-bit qwen3.5:2b (downloaded, needs 2.3 GB free).
+**Rules:** decisions 7 and 8. Step 7 keeps gpt-oss-120b. Never commit AGENTS.md (made by Codex).
 
 ## Done
 - 0 Setup, 1 Documents (81 files), 2 Basic RAG, 3 API, demo login and web page
@@ -25,8 +23,9 @@ The judge agrees on 21 of 23. The code does not fully follow the rule, because s
 - The model replies as JSON. Code checks sources. No separate "found" flag, because it was unreliable.
 - Scoring: code first, judge only if unclear. Restricted questions are code only (at least 9 dev, 12 test).
 
-## Latest results
-- Version 1 first scoring is in `results/version-1/summary.json`. It will change with the new rule.
+## Latest results (dev questions)
+- Version 1 (qwen2.5:1.5b): 26 of 40 correct, 95% interval 50% to 78%. Judge agreed with the user on 21 of 23
+  before the scoring fix. Causes of the 14 wrong answers: 3 search, 7 model, 4 no permission filter yet.
 
 ## Known problems
 - No permission filter until step 6. The page says "Not yet secured".
