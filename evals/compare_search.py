@@ -1,4 +1,5 @@
-"""Compares search setups on the dev questions. Each one changes one thing compared with the baseline.
+"""Compares search setups on the dev questions. Each one changes one thing compared with the baseline,
+except the last ones, which combine the best changes.
 
 Run every setup:          python -m evals.compare_search
 Run some of them:         python -m evals.compare_search keyword hybrid
@@ -49,10 +50,15 @@ SETUPS = {
     "cut-off-0.65": {"MIN_SCORE": 0.65},
     "table-sentences": {"TABLE_SENTENCES": True},
     "current-policies": {"CURRENT_ONLY": True},
+    # The best changes together, because gains may not add up.
+    "current+tables": {"CURRENT_ONLY": True, "TABLE_SENTENCES": True},
+    "current+tables+reranker": {"CURRENT_ONLY": True, "TABLE_SENTENCES": True, "RERANK": True},
 }
 NOTE = """# Search setups on the 40 dev questions
 
 - Scored with plain code only. "Not decided" answers count as not correct here.
+- The 4 "not permitted" questions can only be answered correctly by luck until step 6 adds the permission filter, so
+  one column leaves them out.
 - "Better / worse" counts the questions that changed compared with the baseline. A p of 0.05 or more means that the
   difference is too small to trust.
 - **The best setup could be partly luck.** {setups} setups were tried on only 40 questions, so one of them is likely
@@ -159,9 +165,9 @@ def report() -> str:
     by_type = []
     base = [s["result"] == "correct" for s in load(BASELINE)[0]]
     lines = [
-        "| Setup | recall@5 | MRR | Correct | 95% interval | Not decided | Table questions | Old vs new | Wrong refusals "
+        "| Setup | recall@5 | MRR | Correct | 95% interval | Without 'not permitted' | Not decided | Table questions | Old vs new | Wrong refusals "
         "| Correct refusals | Median time | p95 | Median search time | Better / worse | p |",
-        "|" + "---|" * 15,
+        "|" + "---|" * 16,
     ]
     for name in SETUPS:
         if not (FOLDER / name / "answers.jsonl").exists():
@@ -180,6 +186,7 @@ def report() -> str:
         lines.append(
             f"| {name} | {s['recall_at_5']['mean']:.2f} | {s['mrr']['mean']:.2f} "
             f"| {s['correct']['yes']}/{s['correct']['of']} | {s['correct']['low']:.0%} to {s['correct']['high']:.0%} "
+            f"| {sum(r for r, score in zip(right, scores) if score['type'] != 'not_permitted')}/36 "
             f"| {s['unclear']} | {table['yes']}/{table['of']} "
             f"| {versions['yes']}/{versions['of']} "
             f"| {s['wrong_refusals']['yes']}/{s['wrong_refusals']['of']} "

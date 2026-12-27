@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-28T00:18:45+04:00",
+  "git_commit": "ef678fcdf6ae356b087a5e921e5b3b4d5b1ce746",
+  "questions": 40,
+  "settings": {
+    "split": "dev",
+    "answer_model": "qwen2.5:1.5b",
+    "embed_model": "BAAI/bge-small-en-v1.5",
+    "chunk_size": 1000,
+    "join_sections": false,
+    "table_sentences": false,
+    "search_mode": "vector",
+    "current_only": true,
+    "reranker": null,
+    "rerank_from": null,
+    "top_k": 4,
+    "min_score": 0.55,
+    "max_answer_tokens": 300,
+    "chunks_in_index": 146,
+    "prompt_hash": "4de1dfcf0beb",
+    "questions_hash": "b3ed32554205"
+  },
+  "free_before_gb": 1.7,
+  "lowest_free_gb": 0.92
+}

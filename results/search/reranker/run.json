@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-28T00:12:53+04:00",
+  "git_commit": "1e2a29826e1e19ba2ebf0daec444d3630fac953d",
+  "questions": 40,
+  "settings": {
+    "split": "dev",
+    "answer_model": "qwen2.5:1.5b",
+    "embed_model": "BAAI/bge-small-en-v1.5",
+    "chunk_size": 1000,
+    "join_sections": false,
+    "table_sentences": false,
+    "search_mode": "vector",
+    "reranker": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "rerank_from": 15,
+    "top_k": 4,
+    "min_score": 0.55,
+    "max_answer_tokens": 300,
+    "chunks_in_index": 146,
+    "prompt_hash": "4de1dfcf0beb",
+    "questions_hash": "b3ed32554205"
+  },
+  "free_before_gb": 0.78,
+  "lowest_free_gb": 0.73
+}
