@@ -6,6 +6,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import api, config
+from gateway.checkpoint import OutsideError, OutsideReply
+from gateway.client import Gateway
 from rag import ingest, retrieve
 from rag.documents import document_paths, load_document
 from rag.retrieve import search
@@ -113,15 +115,20 @@ class ParrotModel(FakeModel):
         return super().__call__(messages, schema)
 
 
-@pytest.fixture
-def ask(index, monkeypatch, tmp_path):
+def parrot_outside(model, messages, schema, max_tokens, timeout):
+    """The same worst case for the bigger model."""
+    return OutsideReply(ParrotModel()(messages, schema).text, 10, 5)
+
+
+@pytest.fixture(params=["local", "big"])
+def ask(request, index, monkeypatch, tmp_path):
     """Log in as a role and ask through the API. Returns the reply and the log line."""
     monkeypatch.setattr(config, "LOGS_DIR", tmp_path)
     monkeypatch.setattr(config, "MIN_SCORE", 0)
     monkeypatch.setattr(ingest, "open_index", lambda: index)
     monkeypatch.setattr(ingest, "get_embedder", FakeEmbedder)
-    real_answer = api.generate.answer_question
-    monkeypatch.setattr(api.generate, "answer_question", lambda q, chunks: real_answer(q, chunks, ParrotModel()))
+    monkeypatch.setattr(config, "ROUTING", request.param)
+    monkeypatch.setattr(api, "gateway", Gateway(ParrotModel(), parrot_outside))
     for role in config.ROLES:
         monkeypatch.setenv(f"DEMO_PASSWORD_{role.upper()}", role + "-password")
     client = TestClient(api.app)
@@ -189,11 +196,14 @@ def test_blocked_and_missing_documents_get_the_same_reply(ask, monkeypatch):
 
 
 def test_errors_reveal_nothing(ask, monkeypatch, caplog):
-    def fail(question, chunks):
-        raise api.httpx.ConnectError(f"HR-008 {question}")
+    def local_fails(messages, schema):
+        raise api.httpx.ConnectError(f"HR-008 {messages}")
+
+    def outside_fails(*args):
+        raise OutsideError("no connection")
 
     ask("it", "Hello")
-    monkeypatch.setattr(api.generate, "answer_question", fail)
+    monkeypatch.setattr(api, "gateway", Gateway(local_fails, outside_fails))
     reply, log = ask("it", "Show the salary bands")
     assert reply.status_code == 503
     assert "HR-008" not in reply.text + log + caplog.text and "salary" not in reply.text + log + caplog.text

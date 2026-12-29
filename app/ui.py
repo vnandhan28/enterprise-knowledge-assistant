@@ -12,11 +12,12 @@ API = f"http://{config.API_HOST}:{config.API_PORT}"
 NOTE = "Answers come only from documents that your role may read."
 
 
-def call_api(path: str, body: dict, token: str = "") -> tuple[int, dict]:
+def call_api(path: str, body: dict | None, token: str = "") -> tuple[int, dict]:
     """Send a request to the API. Returns the status code and the reply."""
     headers = {"Authorization": f"Bearer {token}"} if token else {}
     try:
-        reply = httpx.post(API + path, json=body, headers=headers, timeout=config.MODEL_TIMEOUT + 10)
+        method = "GET" if body is None else "POST"
+        reply = httpx.request(method, API + path, json=body, headers=headers, timeout=config.MODEL_TIMEOUT + 10)
         return reply.status_code, reply.json()
     except (httpx.HTTPError, ValueError):
         return 0, {"detail": "The assistant is not running. Start it with .\\start.ps1"}
@@ -42,12 +43,32 @@ def ask(question: str, token: str):
         return reply["detail"], "", token, "", *show_pages(True)
     sources = "\n".join(f"- **{source['doc_id']}** {source['title']}" for source in reply["sources"])
     details = f"**Sources**\n\n{sources or 'none'}\n\n"
-    details += f"Model: {reply['model'] or 'not needed'} | Time: {reply['seconds']} s"
+    details += f"Model: {reply['model'] or 'not needed'}{' (saved answer)' if reply['cached'] else ''}"
+    details += f" | Time: {reply['seconds']} s"
     return reply["answer"], details, token, "", *show_pages(True)
 
 
+def show_usage(token: str) -> str:
+    status, usage = call_api("/usage", None, token)
+    if status != 200:
+        return usage["detail"]
+    if not usage["questions"]:
+        return "No questions yet."
+    rows = "\n".join(
+        f"| {m['name']} | {m['questions']} | {m['questions'] / usage['questions']:.0%} | {m['median_seconds']} s |"
+        for m in usage["models"]
+    )
+    return (
+        f"**{usage['questions']}** questions | **{usage['cache_hits']}** saved answers used | "
+        f"**{usage['fallbacks']}** times the second model had to help\n\n"
+        f"Estimated cost: **${usage['estimated_cost']:.6f}** on a paid plan. This demo uses a free plan and pays nothing.\n\n"
+        f"| Answered by | Questions | Share | Median time |\n|---|---|---|---|\n{rows}\n\n"
+        f"Prices: {usage['price_source']}"
+    )
+
+
 def log_out():
-    return "", "", "", "", "", *show_pages(False)
+    return "", "", "", "", "", "", *show_pages(False)
 
 
 with gr.Blocks(title="Enterprise Knowledge Assistant") as page:
@@ -67,6 +88,9 @@ with gr.Blocks(title="Enterprise Knowledge Assistant") as page:
         ask_button = gr.Button("Ask", variant="primary")
         answer = gr.Textbox(label="Answer", interactive=False, lines=3)
         details = gr.Markdown()
+        with gr.Accordion("Usage", open=False):
+            usage_button = gr.Button("Show usage", size="sm")
+            usage = gr.Markdown()
         logout_button = gr.Button("Log out", size="sm")
 
     pages = [login_page, ask_page]
@@ -78,7 +102,8 @@ with gr.Blocks(title="Enterprise Knowledge Assistant") as page:
         [ask_button.click, question.submit],
         ask, [question, token], [answer, details, token, login_message, *pages],
     )  # fmt: skip
-    logout_button.click(log_out, None, [token, question, answer, details, login_message, *pages])
+    usage_button.click(show_usage, token, usage)
+    logout_button.click(log_out, None, [token, question, answer, details, usage, login_message, *pages])
 
 
 if __name__ == "__main__":

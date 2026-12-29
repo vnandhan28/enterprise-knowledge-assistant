@@ -14,11 +14,14 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel
 
 from app import auth, config
+from gateway import costs
+from gateway.client import Gateway, ModelsUnavailable
 from rag import generate, ingest, retrieve
 
 app = FastAPI(title="Enterprise Knowledge Assistant")
 read_token = HTTPBearer(auto_error=False)
 logger = logging.getLogger("uvicorn.error")
+gateway = Gateway()
 
 
 class LoginRequest(BaseModel):
@@ -39,9 +42,10 @@ def current_session(token: HTTPAuthorizationCredentials | None = Depends(read_to
 
 
 def answer(question: str, role: str) -> generate.Answer:
-    """Search as this role, then generate. Kept separate so that tests can replace it."""
-    chunks = retrieve.search(question, ingest.open_index(), ingest.get_embedder(), role)
-    return generate.answer_question(question, chunks)
+    """Search as this role, then ask the gateway. Kept separate so that tests can replace it."""
+    index = ingest.open_index()
+    chunks = retrieve.search(question, index, ingest.get_embedder(), role)
+    return gateway.answer(question, chunks, role, ingest.index_version(index))
 
 
 def write_log(role: str, result: generate.Answer, seconds: float) -> None:
@@ -54,6 +58,11 @@ def write_log(role: str, result: generate.Answer, seconds: float) -> None:
         "seconds": seconds,
         "tokens_in": result.tokens_in,
         "tokens_out": result.tokens_out,
+        "cost": result.cost,
+        "reason": result.reason,
+        "cached": result.cached,
+        "fallback": result.fallback,
+        "attempts": result.attempts,
     }
     config.LOGS_DIR.mkdir(exist_ok=True)
     with open(config.LOGS_DIR / "questions.jsonl", "a", encoding="utf-8") as file:
@@ -79,9 +88,9 @@ def ask(request: AskRequest, session: auth.Session = Depends(current_session)) -
     start = time.perf_counter()
     try:
         result = answer(question, session.role)
-    except httpx.HTTPError as error:
-        logger.error("The model did not answer: %s", type(error).__name__)
-        raise HTTPException(503, "The language model is not available right now. Please try again later.")
+    except ModelsUnavailable:
+        logger.error("No model could answer.")
+        raise HTTPException(503, "The language model is not available right now. Please try again later.") from None
     seconds = round(time.perf_counter() - start, 2)
     write_log(session.role, result, seconds)
 
@@ -90,8 +99,15 @@ def ask(request: AskRequest, session: auth.Session = Depends(current_session)) -
         "answer": result.text,
         "sources": [{"doc_id": doc_id, "title": titles[doc_id]} for doc_id in result.sources],
         "model": result.model,
+        "cached": result.cached,
         "seconds": seconds,
     }
+
+
+@app.get("/usage")
+def usage(session: auth.Session = Depends(current_session)) -> dict:
+    """Totals only: cost, speed, cache hits and share of each model."""
+    return costs.usage(config.LOGS_DIR / "questions.jsonl")
 
 
 @app.get("/health")

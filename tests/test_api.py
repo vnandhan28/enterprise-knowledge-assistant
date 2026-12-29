@@ -2,7 +2,6 @@
 
 import json
 
-import httpx
 import pytest
 from fastapi.testclient import TestClient
 
@@ -78,7 +77,7 @@ def test_empty_and_very_long_questions(client, question, words):
 
 def test_ollama_not_running_gives_a_clear_message(client, monkeypatch):
     def fail(question, role):
-        raise httpx.ConnectError("refused")
+        raise api.ModelsUnavailable("no model could answer")
 
     monkeypatch.setattr(api, "answer", fail)
     reply = client.post("/ask", json={"question": "Hi"}, headers=log_in(client))
@@ -90,6 +89,18 @@ def test_role_in_the_request_is_ignored_and_log_has_no_text(client, tmp_path):
     client.post("/ask", json={"question": "Max pay G5?", "role": "hr"}, headers=log_in(client, "it"))
     raw = (tmp_path / "questions.jsonl").read_text(encoding="utf-8")
     line = json.loads(raw)
-    assert set(line) == {"time", "role", "doc_ids", "model", "seconds", "tokens_in", "tokens_out"}
+    assert set(line) == {
+        "time", "role", "doc_ids", "model", "seconds", "tokens_in", "tokens_out",
+        "cost", "reason", "cached", "fallback", "attempts",
+    }  # fmt: skip
     assert line["role"] == "it"
     assert "17,900" not in raw and "Max pay" not in raw
+
+
+def test_usage_needs_a_login_and_shows_only_totals(client):
+    assert client.get("/usage").status_code == 401
+    headers = log_in(client)
+    client.post("/ask", json={"question": "Max pay G5?"}, headers=headers)
+    usage = client.get("/usage", headers=log_in(client, "it"))
+    assert usage.json()["questions"] == 1
+    assert "HR-008" not in usage.text and "hr" not in usage.text.split('"price_source"')[0]

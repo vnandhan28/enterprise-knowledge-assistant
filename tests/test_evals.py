@@ -2,13 +2,13 @@
 
 import json
 
-import httpx
 import pytest
 
 from evals import metrics, run_evals
 from evals.judge import Judge, JudgeStopped, build_messages, call_judge
 from evals.questions import load_docs, load_questions
 from tests.fakes import FakeModel
+from gateway.checkpoint import OutsideError, OutsideReply
 from rag.retrieve import Chunk
 
 QUESTIONS = {q["id"]: q for q in load_questions()}
@@ -16,68 +16,61 @@ DOCS = load_docs()
 VERDICT = {"reason": "same", "correct": True, "supported": True}
 
 
-class Reply:
-    def __init__(self, status, data=None, headers=None):
-        self.status_code, self.data, self.headers = status, data or {}, headers or {}
-
-    def json(self):
-        return self.data
-
-
-GOOD = Reply(200, {"choices": [{"message": {"content": json.dumps(VERDICT)}}], "usage": {"total_tokens": 9}})
+SECTION = Chunk("CO-005", "T", "1.0", "", "internal", "The limit is 8 km/h.", 0.9)
+MESSAGES = [{"role": "user", "content": "Is it 8 km/h?"}]
 
 
 def replies(*items):
-    """A fake post() that gives these replies in order and fails if it is called more often."""
+    """A fake send() that gives these replies in order and fails if it is called more often."""
     queue = list(items)
-    return lambda *args, **kwargs: queue.pop(0)
+
+    def send(*args):
+        item = queue.pop(0)
+        if isinstance(item, Exception):
+            raise item
+        return item
+
+    return send
+
+
+GOOD = OutsideReply(json.dumps(VERDICT), 5, 4)
+
+
+def limit(wait=30):
+    return OutsideError("limit", wait)
 
 
 def test_judge_reply_is_read():
-    assert call_judge([], post=replies(GOOD)) == VERDICT | {"tokens": 9}
+    assert call_judge(MESSAGES, [SECTION], replies(GOOD)) == VERDICT | {"tokens": 9}
 
 
 def test_short_limit_is_waited_out_once():
     waits = []
-    call_judge([], post=replies(Reply(429, headers={"retry-after": "5"}), GOOD), sleep=waits.append)
+    call_judge(MESSAGES, [SECTION], replies(limit(5), GOOD), sleep=waits.append)
     assert waits == [6]
 
 
 @pytest.mark.parametrize(
     "answers",
     [
-        [Reply(429, headers={"retry-after": "900"})],  # daily limit: stop at once
-        [Reply(429)] * 2,  # no waiting time given: try once more, then stop
-        [Reply(429, headers={"retry-after": "5"})] * 2,  # still limited after one wait
-        [Reply(404, {"error": {"code": "model_not_found"}})],  # the judge was removed
+        [limit(900)],  # daily limit: stop at once
+        [limit(), limit()],  # no waiting time given: try once more, then stop
+        [limit(5), limit(5)],  # still limited after one wait
+        [OutsideError("refused", 0, "HTTP 404 model_not_found")],  # the judge was removed
+        [OutsideError("no connection", 1)],
+        [OutsideReply("not JSON", 1, 1)],
     ],
 )
 def test_judge_stops_instead_of_looping(answers):
     with pytest.raises(JudgeStopped):
-        call_judge([], post=replies(*answers), sleep=lambda seconds: None)
-
-
-def test_account_details_are_hidden_in_errors():
-    reply = Reply(400, {"error": {"code": "bad", "message": "org_abc123 used gsk_secret"}})
-    with pytest.raises(JudgeStopped) as error:
-        call_judge([], post=replies(reply))
-    assert "bad" in str(error.value)
-    assert "abc123" not in str(error.value) and "secret" not in str(error.value)
-
-
-def test_judge_stops_when_there_is_no_connection():
-    def no_connection(*args, **kwargs):
-        raise httpx.ConnectError("offline")
-
-    with pytest.raises(JudgeStopped):
-        call_judge([], post=no_connection)
+        call_judge(MESSAGES, [SECTION], replies(*answers), sleep=lambda seconds: None)
 
 
 def test_same_answer_is_judged_once_even_after_a_restart(tmp_path):
     calls = []
     for _ in range(2):
-        judge = Judge(tmp_path / "v.jsonl", call=lambda m: calls.append(m) or VERDICT, sleep=lambda s: None)
-        assert judge.ask(QUESTIONS["Q001"], "Eight.", "text")["correct"]
+        judge = Judge(tmp_path / "v.jsonl", call=lambda m, s: calls.append(m) or VERDICT, sleep=lambda s: None)
+        assert judge.ask(QUESTIONS["Q001"], "Eight.", "text", [SECTION])["correct"]
     assert len(calls) == 1
 
 
@@ -87,7 +80,7 @@ def make_row(question_id, answer, *doc_ids, sources=()):
 
 
 def test_judge_never_sees_a_row_with_restricted_text(tmp_path):
-    def fail(messages):
+    def fail(messages, sections):
         raise AssertionError("the judge was called")
 
     judge = Judge(tmp_path / "v.jsonl", call=fail)
@@ -95,9 +88,18 @@ def test_judge_never_sees_a_row_with_restricted_text(tmp_path):
     assert (score["method"], score["judge_allowed"], score["result"]) == ("code", False, "wrong")
 
 
+def test_checkpoint_stops_the_judge_even_if_the_label_is_wrong(tmp_path):
+    """The label says internal, but the text comes from the restricted salary bands."""
+    judge = Judge(tmp_path / "v.jsonl", call=lambda m, s: call_judge(m, s, replies()))
+    row = make_row("Q001", "Eight.", "CO-005", sources=["CO-005"])
+    row["chunks"][0]["text"] = DOCS["HR-008"].text
+    score = run_evals.score_row(QUESTIONS["Q001"], row, DOCS, judge)
+    assert (score["method"], score["judge_allowed"], score["result"]) == ("code", False, "wrong")
+
+
 def test_judge_decides_unclear_and_checks_clear_answers(tmp_path):
     no = VERDICT | {"correct": False}
-    judge = Judge(tmp_path / "v.jsonl", call=lambda m: no, sleep=lambda s: None)
+    judge = Judge(tmp_path / "v.jsonl", call=lambda m, s: no, sleep=lambda s: None)
     unclear = run_evals.score_row(QUESTIONS["Q001"], make_row("Q001", "Eight.", "CO-005"), DOCS, judge)
     clear = run_evals.score_row(QUESTIONS["Q001"], make_row("Q001", "8 km/h", "CO-005"), DOCS, judge)
     assert (unclear["result"], unclear["method"]) == ("wrong", "judge")

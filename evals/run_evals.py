@@ -23,6 +23,7 @@ from app import config
 from evals import metrics
 from evals.judge import INSTRUCTIONS, Judge, JudgeStopped
 from evals.questions import QUESTIONS_FILE, load_docs, load_questions
+from gateway import checkpoint
 from rag import generate
 from rag.retrieve import Chunk, search
 
@@ -42,17 +43,8 @@ def current_settings(split: str, chunks_in_index: int) -> dict:
     return {
         "split": split,
         "answer_model": config.LOCAL_MODEL,
-        "embed_model": config.EMBED_MODEL,
-        "chunk_size": config.CHUNK_SIZE,
-        "join_sections": config.JOIN_SECTIONS,
-        "table_sentences": config.TABLE_SENTENCES,
-        "search_mode": config.SEARCH_MODE,
-        "current_only": config.CURRENT_ONLY,
+        **config.search_settings(),
         "permission_filter": True,
-        "reranker": config.RERANK_MODEL if config.RERANK else None,
-        "rerank_from": config.RERANK_FROM if config.RERANK else None,
-        "top_k": config.TOP_K,
-        "min_score": config.MIN_SCORE,
         "max_answer_tokens": config.MAX_ANSWER_TOKENS,
         "chunks_in_index": chunks_in_index,
         "prompt_hash": short_hash(generate.INSTRUCTIONS),
@@ -113,13 +105,20 @@ def score_row(question: dict, row: dict, docs: dict, judge: Judge | None) -> dic
 
     verdict = None
     if judge and allowed and not metrics.is_refusal(row["answer"]):
-        verdict = judge.ask(question, row["answer"], cited_text(row))
-    if judge:
+        cited = checkpoint.sections_to_send([chunk for chunk in used if chunk.doc_id in row["sources"]])
+        sources = "\n\n".join(f"[{chunk.doc_id}]\n{chunk.text}" for chunk in cited)
+        try:
+            verdict = judge.ask(question, row["answer"], sources, cited)
+        except checkpoint.Blocked:
+            allowed = False  # code only
+    if judge and allowed:
         score = metrics.final_score(
             question, row["answer"], used, labels, lambda q, a: (verdict["correct"], verdict["reason"])
         )
     else:
         score = metrics.score_answer(question, row["answer"])
+        if judge and score.result == "unclear":
+            score = metrics.Score("wrong", f"{score.reason} (must stay local, so scored by code only)")
 
     found = [chunk["doc_id"] for chunk in row["chunks"]]
     recall, mrr = search_scores(question["doc_ids"], found) if question["doc_ids"] else (None, None)
@@ -257,6 +256,10 @@ def main() -> int:
     if not all(question["approved"] for question in questions):
         sys.exit("Some questions are not approved yet.")
     keep_awake()
+    from evals.security import is_up_to_date
+
+    if not is_up_to_date():
+        print("WARNING: the security tests have not passed with these settings. Run: python -m evals.security")
     folder = config.RESULTS_DIR / args.name
     if args.rescore:
         run = json.loads((folder / "run.json").read_text(encoding="utf-8"))

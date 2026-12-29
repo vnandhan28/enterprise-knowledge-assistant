@@ -47,6 +47,17 @@ RERANK_FROM = 15  # how many chunks the reranker looks at
 TOP_K = 4  # how many chunks are given to the model
 MIN_SCORE = 0.55  # below this similarity, a chunk is ignored. Kept in step 5: other values were not better.
 
+
+def search_settings() -> dict:
+    """Every setting that changes what the search finds."""
+    return {
+        "embed_model": EMBED_MODEL, "chunk_size": CHUNK_SIZE, "join_sections": JOIN_SECTIONS,
+        "table_sentences": TABLE_SENTENCES, "search_mode": SEARCH_MODE, "current_only": CURRENT_ONLY,
+        "reranker": RERANK_MODEL if RERANK else None, "rerank_from": RERANK_FROM if RERANK else None,
+        "top_k": TOP_K, "min_score": MIN_SCORE,
+    }  # fmt: skip
+
+
 # Local model, served by Ollama on this machine
 OLLAMA_URL = os.getenv("OLLAMA_URL") or "http://127.0.0.1:11434"
 # Put a larger model in .env or the environment to run the same app on a stronger machine.
@@ -59,6 +70,21 @@ BIG_MODEL = "openai/gpt-oss-120b"
 JUDGE_MODEL = "qwen/qwen3.8-27b"
 JUDGE_MAX_TOKENS = 400  # Groq allows 1,000 output tokens a minute for this model
 JUDGE_PAUSE = 30  # seconds between calls, to stay under that limit
+OUTSIDE_MODELS = (BIG_MODEL, JUDGE_MODEL)  # the only models that may ever get text from this project
+USE_BIG_MODEL = os.getenv("USE_BIG_MODEL", "yes").lower() != "no"  # "no" keeps every question on this machine
+ROUTING = "routed"  # "local", "big" or "routed". Restricted text always stays local.
+ROUTER_SURE_SCORE = 0.70  # below this, the search is not sure. First guess, set with the dev questions.
+BIG_TIMEOUT = 30  # seconds
+BIG_MAX_TOKENS = 1000  # includes its hidden reasoning
+BIG_REASONING = "low"
+BIG_LONGEST_WAIT = 5  # seconds. If the API asks for a longer wait, use the local model instead.
+# What the paid plan would cost, in dollars per million tokens. We use the free tier and pay nothing.
+BIG_PRICE_IN, BIG_PRICE_OUT = 0.33, 0.71
+PRICE_SOURCE = "https://console.groq.com/docs/model/openai/gpt-oss-120b, checked on 2026-12-29"
+
+# Cache, in memory only. Answers from restricted text are never kept.
+CACHE_SIZE = 200
+CACHE_MINUTES = 60
 
 MODEL_TIMEOUT = 180  # seconds
 CONTEXT_TOKENS = 4096  # how much text the model can hold

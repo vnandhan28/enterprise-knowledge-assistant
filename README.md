@@ -4,7 +4,7 @@ A prototype assistant that answers employees' questions from company documents, 
 only uses documents the employee's role may read. The company and all its documents are fictional.
 
 **Status:** in progress. You can log in and ask questions. Each role only gets answers from documents it may read
-([security tests](results/security_tests.md)).
+([security tests](results/security)).
 
 It is being built to show four things: RAG (finding relevant documents and answering from them),
 evaluation, access control, and cost-aware model routing.

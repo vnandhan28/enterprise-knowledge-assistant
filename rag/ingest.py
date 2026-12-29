@@ -191,6 +191,12 @@ def update_index(index, embedder, folder: Path = config.DOCS_DIR) -> dict[str, i
     return counts
 
 
+def index_version(index) -> str:
+    """Changes when any indexed document, permission or splitting setting changes."""
+    marks = sorted({f"{meta['doc_id']} {meta['fingerprint']}" for meta in index.get(include=["metadatas"])["metadatas"]})
+    return hashlib.sha256("\n".join(marks).encode()).hexdigest()[:12]
+
+
 if __name__ == "__main__":
     start = time.perf_counter()
     index = open_index()
