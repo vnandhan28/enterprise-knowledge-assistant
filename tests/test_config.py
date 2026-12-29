@@ -38,3 +38,13 @@ def test_model_is_a_setting(value, model):
         cwd=config.ROOT, env=os.environ | {"LOCAL_MODEL": value}, capture_output=True, text=True, check=True,
     )  # fmt: skip
     assert done.stdout.split() == [model, model]
+
+
+@pytest.mark.parametrize("value, result", [("", "privacy"), ("difficulty", "difficulty"), ("typo", None)])
+def test_routing_is_a_setting_and_a_typo_stops_the_app(value, result):
+    done = subprocess.run(
+        [sys.executable, "-c", "from app import config; print(config.ROUTING)"],
+        cwd=config.ROOT, env=os.environ | {"ROUTING": value}, capture_output=True, text=True,
+    )  # fmt: skip
+    assert (done.stdout.strip() or None) == result
+    assert (done.returncode == 0) == (result is not None)

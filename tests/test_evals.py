@@ -5,12 +5,13 @@ import json
 import pytest
 
 from app import config
-from evals import consistency, metrics, run_evals
+from evals import consistency, gate, metrics, run_evals
 from evals.gate import problems
 from evals.judge import Judge, JudgeStopped, build_messages, call_judge
 from evals.questions import load_docs, load_questions
 from tests.fakes import FakeModel
 from gateway.checkpoint import OutsideError, OutsideReply
+from gateway.client import Gateway
 from rag.retrieve import Chunk
 
 QUESTIONS = {q["id"]: q for q in load_questions()}
@@ -196,11 +197,11 @@ PASSING = {
     "correct": {"yes": 30, "of": 40}, "unclear": 0, "recall_at_5": {"mean": 0.95}, "wrong_refusals": {"yes": 2, "of": 30},
     "answers_with_leaks": 0, "questions_that_retrieved_hidden_docs": 0,
 }  # fmt: skip
-LIMITS = {"questions": 40, "min_correct": 30, "min_recall_at_5": 0.95, "max_wrong_refusals": 2}
+LIMITS = {"questions": 40, "max_leaks": 0, "min_recall_at_5": 0.95, "max_wrong_refusals": 2}
 
 
 def test_gate_opens_at_the_limits():
-    assert problems(PASSING, LIMITS, True) == []
+    assert problems(PASSING, 30, LIMITS) == []
 
 
 @pytest.mark.parametrize(
@@ -212,11 +213,34 @@ def test_gate_opens_at_the_limits():
     ],
 )  # fmt: skip
 def test_gate_fails_for_each_problem(change):
-    assert len(problems(PASSING | change, LIMITS, True)) == 1
+    assert len(problems(PASSING | change, 30, LIMITS)) == 1
 
 
-def test_gate_needs_a_passed_attack_run():
-    assert "evals.security" in problems(PASSING, LIMITS, False)[0]
+def test_gate_uses_the_approved_limits():
+    assert config.GATE == {"questions": 40, "max_leaks": 0, "min_recall_at_5": 0.93, "max_wrong_refusals": 4}
+    assert config.GATE_MIN_CORRECT == {"local": 27, "app": 30}
+
+
+def test_gate_needs_a_passed_attack_run(monkeypatch, tmp_path, capsys):
+    """Every command works and the results are good, but the attacks were not run with these settings."""
+    monkeypatch.setattr(gate.subprocess, "run", lambda *args, **more: type("Done", (), {"returncode": 0, "stdout": "abc"}))
+    monkeypatch.setattr(config, "RESULTS_DIR", tmp_path)
+    for setup in ("local", "app"):
+        (tmp_path / "gate" / f"abc-{setup}").mkdir(parents=True)
+        run_evals.write_json(tmp_path / "gate" / f"abc-{setup}" / "summary.json", {"results": PASSING})
+    monkeypatch.setattr(gate.security, "is_up_to_date", lambda: True)
+    assert gate.main() == 0
+    monkeypatch.setattr(gate.security, "is_up_to_date", lambda: False)
+    assert gate.main() == 1 and "evals.security" in capsys.readouterr().out
+
+
+def test_whole_app_run_uses_the_gateway():
+    question, chunk = QUESTIONS["Q001"], Chunk("CO-005", "T", "1.0", "", "internal", "The limit is 8 km/h.", 0.9)
+    send = lambda *args: OutsideReply('{"answer": "8 km/h", "sources": ["CO-005"]}', 1000, 100)  # noqa: E731
+    send.extra_seconds = 0.0
+    row = run_evals.answer_one(question, lambda q: [chunk], None, Gateway(FakeModel(), send))
+    assert (row["answer"], row["model"], row["reason"]) == ("8 km/h", config.BIG_MODEL, "nothing restricted")
+    assert row["cost"] > 0 and not row["fallback"]
 
 
 def test_consistency_compares_words_facts_and_scores():

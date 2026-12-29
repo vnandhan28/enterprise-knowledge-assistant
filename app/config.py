@@ -72,8 +72,13 @@ JUDGE_MAX_TOKENS = 400  # Groq allows 1,000 output tokens a minute for this mode
 JUDGE_PAUSE = 30  # seconds between calls, to stay under that limit
 OUTSIDE_MODELS = (BIG_MODEL, JUDGE_MODEL)  # the only models that may ever get text from this project
 USE_BIG_MODEL = os.getenv("USE_BIG_MODEL", "yes").lower() != "no"  # "no" keeps every question on this machine
-ROUTING = "routed"  # "local", "big" or "routed". Restricted text always stays local.
-ROUTER_SURE_SCORE = 0.75  # below this, the search is not sure. Best of six limits on the dev questions, see decision 13.
+# How a model is chosen. Restricted text always stays local, whatever is set here.
+# "privacy" (default): everything else uses the bigger model, and the local model is the fallback.
+# "difficulty": simple questions stay local too. Fewer outside calls, a bit less quality, see decision 13.
+ROUTING = os.getenv("ROUTING") or "privacy"
+if ROUTING not in ("privacy", "difficulty"):
+    raise ValueError("ROUTING must be privacy or difficulty")
+ROUTER_SURE_SCORE = 0.75  # only for "difficulty": below this, the search is not sure. Best of six limits on the dev questions, see decision 13.
 BIG_TIMEOUT = 30  # seconds
 BIG_MAX_TOKENS = 1000  # includes its hidden reasoning
 BIG_REASONING = "low"
@@ -87,8 +92,9 @@ CACHE_SIZE = 200
 CACHE_MINUTES = 60
 FEEDBACK_WAITING = 200  # how many answers can still get a thumbs up or down
 
-# The quality gate (python -m evals.gate) fails if a dev run is worse than this. SUGGESTED, not approved yet.
-GATE = {"questions": 40, "min_correct": 27, "min_recall_at_5": 0.93, "max_wrong_refusals": 4}
+# The quality gate (python -m evals.gate) fails if a dev run is worse than this. Approved on 2026-12-29.
+GATE = {"questions": 40, "max_leaks": 0, "min_recall_at_5": 0.93, "max_wrong_refusals": 4}
+GATE_MIN_CORRECT = {"local": 27, "app": 30}  # the small model alone, and the app with the bigger model
 
 MODEL_TIMEOUT = 180  # seconds
 CONTEXT_TOKENS = 4096  # how much text the model can hold

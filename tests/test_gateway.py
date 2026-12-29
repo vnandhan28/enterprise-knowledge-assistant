@@ -40,7 +40,7 @@ def local_down(messages, schema):
     raise httpx.ConnectError("refused")
 
 
-def ask(gateway, chunks=(LEAVE,), question=QUESTION, role="hr", version="v1", mode="big"):
+def ask(gateway, chunks=(LEAVE,), question=QUESTION, role="hr", version="v1", mode="privacy"):
     return gateway.answer(question, list(chunks), role, version, mode)
 
 
@@ -128,7 +128,7 @@ def test_only_the_checkpoint_can_reach_the_outside():
     assert users == {"config.py", "checkpoint.py"}
 
 
-@pytest.mark.parametrize("mode", ["local", "big", "routed"])
+@pytest.mark.parametrize("mode", ["local", "privacy", "difficulty"])
 @pytest.mark.parametrize("chunks", [[SALARY], [LEAVE, SALARY], [replace(SALARY, sensitivity="internal")]])
 def test_restricted_text_never_leaves_not_even_as_a_fallback(mode, chunks):
     outside = Outside()
@@ -151,7 +151,7 @@ def test_the_model_choice_does_not_show_if_a_guess_is_right(words):
     for role in config.ROLES:
         outside = Outside()
         answer = ask(Gateway(FakeModel(), outside), question=f"Is this right: {words}?", role=role)
-        assert answer.reason == ("must stay local" if role in readers else "always big")
+        assert answer.reason == ("must stay local" if role in readers else "nothing restricted")
         assert len(outside.sent) == (0 if role in readers else 1)
     assert "support" not in readers
 
@@ -307,7 +307,7 @@ def test_short_limit_is_waited_out_once_and_a_long_one_is_not():
 
 
 def test_ollama_stopped_uses_the_bigger_model_if_allowed():
-    answer = ask(Gateway(local_down, Outside()), question="What is it?", mode="routed")
+    answer = ask(Gateway(local_down, Outside()), question="What is it?", mode="difficulty")
     assert (answer.model, answer.fallback) == (config.BIG_MODEL, True)
 
 

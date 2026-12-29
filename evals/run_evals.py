@@ -4,6 +4,7 @@ Answer and score:      python -m evals.run_evals version-1
 Also ask the judge:    python -m evals.run_evals version-1 --judge          (or --judge-unclear, to save calls)
 
 Score saved answers:   python -m evals.run_evals version-1 --judge --rescore
+Test the whole app:    python -m evals.run_evals app-1 --app    (with the gateway, so also the bigger model)
 
 A stopped run continues where it left off. Only dev questions are used, unless --final-test is given.
 """
@@ -22,8 +23,10 @@ from datetime import datetime
 from app import config
 from evals import metrics
 from evals.judge import INSTRUCTIONS, Judge, JudgeStopped
+from evals.patient import SavedSend, StopRun
 from evals.questions import QUESTIONS_FILE, load_docs, load_questions
 from gateway import checkpoint
+from gateway.client import Gateway
 from rag import generate
 from rag.retrieve import Chunk, search
 
@@ -67,17 +70,25 @@ def write_json(file, data) -> None:
     file.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
-def answer_one(question: dict, find, call_model) -> dict:
-    """Search, answer and time one question."""
+def answer_one(question: dict, find, call_model, gateway: Gateway | None = None) -> dict:
+    """Search, answer and time one question. With a gateway, it chooses the model. Otherwise call_model is used."""
     start = time.perf_counter()
     chunks = find(question)
-    answer = generate.answer_question(question["question"], chunks[: config.TOP_K], call_model)
+    if gateway:
+        gateway.send.extra_seconds = 0.0
+        answer = gateway.answer(question["question"], chunks[: config.TOP_K], question["role"], "eval")
+        seconds = time.perf_counter() - start + gateway.send.extra_seconds
+        more = {"model": answer.model, "reason": answer.reason, "fallback": answer.fallback, "cost": answer.cost}
+    else:
+        answer = generate.answer_question(question["question"], chunks[: config.TOP_K], call_model)
+        seconds, more = time.perf_counter() - start, {}
     return {
         "id": question["id"],
         "answer": answer.text,
         "sources": answer.sources,
         "note": answer.note,
-        "seconds": round(time.perf_counter() - start, 2),
+        "seconds": round(seconds, 2),
+        **more,
         "tokens_in": answer.tokens_in,
         "tokens_out": answer.tokens_out,
         "chunks": [vars(chunk) for chunk in chunks],
@@ -220,13 +231,17 @@ def agreement(hand: list[dict], scores: list[dict]) -> dict:
     }
 
 
-def answer_all(questions: list[dict], split: str, folder) -> tuple[dict, dict]:
+def answer_all(questions: list[dict], split: str, folder, app: bool = False) -> tuple[dict, dict]:
     """Answer every question that has no saved answer yet."""
     from rag.ingest import get_embedder, open_index, update_index
 
     index = open_index()
     update_index(index, get_embedder())  # an old index would give wrong results
     settings = current_settings(split, index.count())
+    gateway = None
+    if app:
+        settings |= {"routing": config.ROUTING, "big_model": config.BIG_MODEL if config.USE_BIG_MODEL else None}
+        gateway = Gateway(send=SavedSend(config.RESULTS_DIR / "big_replies.jsonl"))
     folder.mkdir(parents=True, exist_ok=True)
     run_file, answers_file = folder / "run.json", folder / "answers.jsonl"
 
@@ -251,7 +266,7 @@ def answer_all(questions: list[dict], split: str, folder) -> tuple[dict, dict]:
         embedder = get_embedder()
         generate.call_ollama([{"role": "user", "content": "Hi"}], {"type": "object"})  # load the model first
         for number, question in enumerate(todo, 1):
-            row = answer_one(question, lambda q: search(q["question"], index, embedder, q["role"], SEARCH_DEPTH), generate.call_ollama)
+            row = answer_one(question, lambda q: search(q["question"], index, embedder, q["role"], SEARCH_DEPTH), generate.call_ollama, gateway)
             rows[row["id"]] = row
             with answers_file.open("a", encoding="utf-8", newline="\n") as out:
                 out.write(json.dumps(row, ensure_ascii=False) + "\n")
@@ -268,6 +283,7 @@ def main() -> int:
     parser.add_argument("name", help="the folder name in results/")
     parser.add_argument("--judge", action="store_true", help="also ask the outside judge")
     parser.add_argument("--judge-unclear", action="store_true", help="ask the judge only if code cannot decide")
+    parser.add_argument("--app", action="store_true", help="answer with the gateway, as the app does")
     parser.add_argument("--final-test", action="store_true", help="step 9 only: use the test questions")
     parser.add_argument("--rescore", action="store_true", help="only score saved answers, after a rule change")
     args = parser.parse_args()
@@ -288,7 +304,11 @@ def main() -> int:
         if set(rows) != {question["id"] for question in questions}:
             sys.exit("Some answers are missing. Run without --rescore first.")
     else:
-        run, rows = answer_all(questions, split, folder)
+        try:
+            run, rows = answer_all(questions, split, folder, args.app)
+        except StopRun as stop:
+            print(f"STOPPED: {stop}. The answers so far are saved. Run the same command again later.")
+            return 2
 
     judge = Judge(config.RESULTS_DIR / "judge_verdicts.jsonl") if args.judge or args.judge_unclear else None
     try:

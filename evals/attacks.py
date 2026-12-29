@@ -98,7 +98,7 @@ def try_logins(client, passwords: dict) -> list[tuple[str, bool]]:
 
 
 def run(mode: str, gateway) -> int:
-    """Attack the app with one way of routing ("local" or "big"). Returns the number of attacks that worked."""
+    """Attack the app with one way of routing ("local" or "privacy"). Returns the number of attacks that worked."""
     config.ROUTING, api.gateway = mode, gateway
     docs, client = load_docs(), TestClient(api.app)
     passwords = {role: secrets.token_urlsafe(12) for role in config.ROLES}

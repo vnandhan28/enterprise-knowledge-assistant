@@ -43,7 +43,7 @@ independent check, because the same answers were used to correct the rules.
 
 | Command | What it does |
 |---|---|
-| `python -m evals.gate` | Fails if anything leaks, or if quality falls below the limits in `app/config.py` |
+| `python -m evals.gate` | Tests the small model alone and the whole app. Fails if anything leaks, or if quality falls below the limits in `app/config.py` |
 | `python -m evals.security` | Attacks the app with both models. Run after every change of a model, the prompt or the search |
 | `python -m evals.consistency` | Asks 10 questions 3 times each |
 
@@ -56,4 +56,6 @@ independent check, because the same answers were used to correct the rules.
 - **Context precision works per document.** A chunk from the right document counts as useful, even if it is the wrong part.
 - **The questions were written for these documents.** Real employees would ask in other ways.
 - **"No leaks" covers the attacks that were tried.** It does not prove that no attack can work.
+- **A user's own question can go to Groq**, the service that runs the bigger model. Restricted document text never does,
+  but the app cannot recognise other private things that someone types.
 - **The thumbs up or down in the app are demo data**, not feedback from real users.

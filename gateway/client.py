@@ -47,7 +47,9 @@ class Gateway:
             return ["local"], "must stay local"
         if not config.USE_BIG_MODEL or mode == "local":
             return ["local"], "bigger model is off"
-        first, reason = ("big", "always big") if mode == "big" else router.choose(question, useful)
+        if mode == "privacy":
+            return ["big", "local"], "nothing restricted"
+        first, reason = router.choose(question, useful)  # mode "difficulty"
         return ["big", "local"] if first == "big" else ["local", "big"], reason
 
     def answer(self, question: str, chunks: list, role: str, index_version: str, mode: str = "") -> generate.Answer:

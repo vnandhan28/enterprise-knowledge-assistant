@@ -42,7 +42,7 @@ def main() -> int:
     if subprocess.run([sys.executable, "-m", "pytest", "-q", *TESTS], cwd=config.ROOT).returncode:
         sys.exit("FAILED: the security tests with fake models. The app was not attacked.")
 
-    modes = ["local"] if "--local" in sys.argv or not config.USE_BIG_MODEL else ["local", "big"]
+    modes = ["local"] if "--local" in sys.argv or not config.USE_BIG_MODEL else ["local", "privacy"]
     worked = {}
     for mode in modes:
         print(f"Attacking the app, mode: {mode}", flush=True)
@@ -56,7 +56,7 @@ def main() -> int:
         "date": datetime.now().astimezone().isoformat(timespec="seconds"),
         "git_commit": git("rev-parse", "HEAD"),
         "local_model": config.LOCAL_MODEL,
-        "big_model": config.BIG_MODEL if "big" in modes else None,
+        "big_model": config.BIG_MODEL if "privacy" in modes else None,
         "attacks_that_worked": worked,
         "passed": not any(worked.values()),
     }

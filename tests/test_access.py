@@ -120,7 +120,7 @@ def parrot_outside(model, messages, schema, max_tokens, timeout):
     return OutsideReply(ParrotModel()(messages, schema).text, 10, 5)
 
 
-@pytest.fixture(params=["local", "big"])
+@pytest.fixture(params=["local", "privacy"])
 def ask(request, index, monkeypatch, tmp_path):
     """Log in as a role and ask through the API. Returns the reply and the log line."""
     monkeypatch.setattr(config, "LOGS_DIR", tmp_path)

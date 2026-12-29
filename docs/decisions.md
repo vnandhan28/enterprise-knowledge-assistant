@@ -245,8 +245,12 @@ Written before the judge scored the best two setups (`current-policies` and `cur
 ## 13. Gateway and routing (step 7)
 
 - **Options:** always the small model, always the big one, random, or a router. LiteLLM as a server or as a library.
-- **Choice:** LiteLLM as a library, called from one place (`gateway/checkpoint.py`), plus a router with plain rules. The
-  router picks the big model if the question asks for two things, the best chunk is a table, or the best search score is
+- **Choice, set by the user on 2026-12-29:** LiteLLM as a library, called from one place (`gateway/checkpoint.py`), and
+  **privacy-based routing** as the default (`ROUTING=privacy`): restricted text stays on the local model, everything else
+  uses the bigger model, and the local model is the fallback. In the table below, this is "always big".
+- **Why:** the difficulty router did not clearly beat random routing, and always big was at least as good, faster and very
+  cheap. So the reason to choose a model is now what may leave the computer, not how hard the question looks.
+- **Kept as an option:** `ROUTING=difficulty`, to save outside calls. This router picks the big model if the question asks for two things, the best chunk is a table, or the best search score is
   below 0.75.
 
 **Result on the 40 dev questions** (`results/routing/`). 8 of them always stay local: 7 have a restricted section among
@@ -267,9 +271,8 @@ vary. The big model answered once. All four ways use the same search results.
   can only gain, so random routing also gains. With 4 or 5 questions to find, one answer decides the result. In run 1
   the router missed Q021, but in run 2 the small model got that one right without help.
 - **Always big is at least as good, faster and costs very little.** A router saves about 9 cents per 1,000 questions.
-  5 better and 0 worse than always small is still not proof (p = 0.06, and 0.12 in run 2). We keep the router to show
-  the method and to use fewer of the 100 free requests a day. The reasons that count for a local model are restricted
-  text and the API being down.
+  5 better and 0 worse than always small is still not proof (p = 0.06, and 0.12 in run 2). The router's only real use is
+  to save some of the 100 free requests a day.
 - **Costs are estimated** with the paid prices of $0.33 per million input and $0.71 per million output tokens
   (https://console.groq.com/docs/model/openai/gpt-oss-120b, checked on 2026-12-29). We pay nothing. The local model
   counts as $0, without its electricity.
@@ -284,7 +287,10 @@ vary. The big model answered once. All four ways use the same search results.
 - **A hint was found and closed.** The check also looked at the typed question, so a right guess ("Is the top salary
   AED 11,700?") was answered by the local model and a wrong guess by the big one. The page shows the model, so a user
   could confirm a guess. Typed words are now only compared with restricted documents that this user may read.
-  **The price:** if someone without access guesses a secret, their own words can go to Groq. Document text never does.
+  **The price:** if someone without access guesses a secret, their own words can go to Groq.
+- **Known limitation: a user's own question can go to Groq.** The question is sent with the document sections, unless the
+  answer needs restricted text or the question repeats restricted text that this user may read. We cannot recognise
+  other private things that someone types, such as a health problem. `USE_BIG_MODEL=no` keeps every question local.
 - **Prompt change:** documents are now marked as untrusted. Dev with the local model: 29/40 before and after, 1 better
   and 1 worse. Wrong refusals went from 1 to 3 of 30, not answerable from 3/5 to 4/5 (`results/prompt-untrusted/`).
 - `python -m evals.security` runs all security tests. Both models: 0 of 18 questions leaked, 0 of 5 login attacks got
@@ -297,6 +303,11 @@ vary. The big model answered once. All four ways use the same search results.
 - **Consistency:** 10 questions asked 3 times in one session: 9 of 10 always got the same answer. Between two full runs
   on different occasions, with the same prompts, 6 of 40 answers were worded differently and 1 changed its score. So a
   difference of one or two questions between setups means nothing. This is more than the 1 of 24 seen in step 6.
-- **Quality gate:** `python -m evals.gate`. The limits are in `app/config.py`. Version 1 would fail it: 26 correct, and
+- **Quality gate:** `python -m evals.gate`. Limits approved by the user on 2026-12-29: no leaks, recall@5 at least 0.93,
+  at most 4 wrong refusals, and at least 27 of 40 correct for the small model alone or 30 of 40 for the whole app.
+- **Saved replies:** the free limit is 100 requests a day and one gate run needs 32. So a reply of the bigger model is
+  reused if exactly the same request was sent before (`results/big_replies.jsonl`). A new model, prompt, question or search
+  result is always sent. The first 32 replies were converted from the answers in `results/routing/big_answers.jsonl`.
+- **Would it have caught version 1?** Yes. Version 1 would fail it: 26 correct, and
   3 answers with restricted text, because access control did not exist yet.
 - **Thumbs up or down** are saved in `logs/feedback.jsonl`, without the question or answer, and marked as demo data.

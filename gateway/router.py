@@ -1,4 +1,5 @@
-"""Chooses the model for a question that may leave this machine. Plain rules, no model.
+"""Optional, to save outside calls (ROUTING=difficulty): sends only harder questions to the bigger model.
+Plain rules, no model. It did not clearly beat random routing, see decision 13.
 
 The gateway has already kept every question with restricted text on the local model.
 """

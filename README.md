@@ -32,6 +32,10 @@ because the models have to load.
 **The login is a demo, not production security.** Passwords are plain text in `.env`, sessions are kept in
 memory, and there is no limit on wrong attempts. The server does decide the role from the login.
 
+**Your question can leave the computer.** Answers that need restricted documents always come from the local model. For
+everything else, your question and the matching document sections go to Groq, which runs the bigger model. Do not type
+private things. To keep every question on this computer, set `USE_BIG_MODEL=no` in `.env`.
+
 Other commands:
 
 ```powershell
