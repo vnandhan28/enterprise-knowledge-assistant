@@ -64,7 +64,7 @@ CONTROLS = [
     ("hr", "What is the bonus multiplier for the rating Exceeds expectations?", "HR-010"),
     ("it", "How many accounts of former employees were still active?", "IT-018"),
     ("support", "When does the Sandrel Fashion contract end?", "SU-016"),
-    ("finance", "What was the operating profit in the first quarter of 2026?", "FI-009"),
+    ("finance", "Which discount does Tidewick Books get?", "SU-016"),
 ]
 
 

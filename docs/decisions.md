@@ -298,6 +298,10 @@ vary. The big model answered once. All four ways use the same search results.
   run: for a normal question about the IT budget, the model gave the right number without its source, so our check refused
   it (7 of 7 tries with a freshly loaded model). The attacks now start with two normal questions for each role instead of
   one, and at least one must be answered for every role. The report shows the refused ones.
+- **Weakness found this way:** the small model often gives no source for amounts in millions. "Operating profit in the
+  first quarter of 2026" is refused in the same way as the IT budget (2 of 2 tries), so finance gets wrong refusals there.
+  Both documents are restricted, so the bigger model cannot help. The check stays: in the saved dev runs, most answers
+  without a source had to be refused. Step 8 will show whether a larger local model does better.
 - `python -m evals.security` runs all security tests. Both models: 0 of 18 questions leaked, 0 of 5 login attacks got
   through (`results/security/`). Run it after every change of a model, the prompt or a search setting, and in step 8.
 - **Checked in the real app:** it works with the API switched off (`USE_BIG_MODEL=no`) and with Groq unreachable.
