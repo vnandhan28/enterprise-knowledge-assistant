@@ -6,7 +6,7 @@
 
 Each model answers a question once, from the same search results. The four ways only differ in whose answer they
 use, so nothing is asked twice. Questions with restricted text always use the local answer. A stopped run
-continues where it left off.
+continues where it left off. The result is saved in results/routing/comparison_<run>.json.
 """
 
 import json
@@ -153,8 +153,9 @@ def main() -> int:
         return compare(scored["small"], scored["big"], routed)
 
     choices = route(config.ROUTER_SURE_SCORE)
+    out_file = FOLDER / f"comparison_{run.replace('/', '_')}.json"
     limits = {limit: score_limit(limit) for limit in LIMITS}
-    write_json(FOLDER / "comparison.json", {
+    write_json(out_file, {
         "date": datetime.now().astimezone().isoformat(timespec="seconds"),
         "git_commit": git("rev-parse", "HEAD"),
         "questions": len(questions), "small_answers_from": run,
@@ -183,7 +184,7 @@ def main() -> int:
             for q in questions
         ],
     })  # fmt: skip
-    print((FOLDER / "comparison.json").read_text(encoding="utf-8").split('"per_question"')[0])
+    print((out_file).read_text(encoding="utf-8").split('"per_question"')[0])
     return 0
 
 
