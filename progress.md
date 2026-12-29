@@ -1,13 +1,12 @@
 # Progress (session handover)
 
-**Current step:** 8, Kaggle. Step 7 is finished (2026-12-29).
-**Waiting for the user:**
-1. Run `kaggle/compare_sizes.ipynb` on Kaggle and bring back `kaggle-sizes.zip` (steps were given in chat).
-2. Decide how to record the demo. A temporary link is not clearly allowed by Kaggle, see decision 15. Suggested: no link,
-   a script in the notebook opens the real page and records it. The demo notebook is NOT written yet: it needs this
-   decision and the best model from the comparison.
-**Then:** unpack the zip to `results/kaggle-sizes/`, run `python -m kaggle.compare_sizes --report --judge`, add the result to
-decision 15, write the demo notebook. On Kaggle also run `python -m evals.security` with the demo model (step 8, point 12).
+**Current step:** 8, Kaggle. Step 7 is finished (2026-12-29). Stopped for the night, nothing is running.
+**Next action (user):** run `kaggle/compare_sizes.ipynb` on Kaggle and bring back `kaggle-sizes.zip`. Needs GPU T4 x2,
+internet on, a private notebook and the secret GITHUB_TOKEN (read-only, this repo only). It has not run on Kaggle yet.
+**Then (Claude):** unpack the zip to `results/kaggle-sizes/`, run `python -m kaggle.compare_sizes --report --judge`, and add
+the result to decision 15. Only after that, build the demo notebook with the best model, 14B or larger.
+**Demo (approved by the user on 2026-12-29):** recorded inside the Kaggle notebook by a script, with real answers and no
+temporary link. On Kaggle also run `python -m evals.security` with the demo model (step 8, point 12).
 If the Groq daily limit is reached: save, update this file, notify the user and stop.
 
 ## How to run

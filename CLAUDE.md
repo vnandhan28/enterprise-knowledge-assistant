@@ -29,8 +29,8 @@ approve or guess for me, even in auto mode.
    myself. I will not paste the key in chat.
 3. Step 4, answer scoring: give me 30 answers to score, without showing me the judge's scores first.
 4. Steps 8 and 9: ask before pushing to GitHub, then give me the Kaggle steps and wait for the results.
-   Step 8 also: if Kaggle's rules do not clearly allow a temporary app link, stop and ask me.
-5. Step 10: give me a short demo script and ask me to record the demo. Ask before the final push and release.
+   No temporary app link: Kaggle's rules do not clearly allow one (decision 15).
+5. Step 10: show me the recorded demo and ask me to approve it. Ask before the final push and release.
 6. Any time something costs money, weakens security, deletes my files or changes the plan.
 
 ## My machine
@@ -68,8 +68,8 @@ If a tool here is outdated or does not fit the laptop, tell me and suggest one r
 - There is no hosted app. The repo shows a recorded demo, made on Kaggle with the best model that fits, 14B or larger.
 - The model is a setting, so the same code runs with 1.5B on the laptop or a larger model on Kaggle.
 - On Kaggle, Ollama runs inside the notebook. That model counts as the local model for restricted text.
-- The temporary app link always needs the login, shows only the fictional documents, and is shut down after recording.
-  Check Kaggle's current rules on temporary links before using one.
+- The demo is recorded inside the private notebook by a script: real app, real answers, scripted clicks. There is no
+  temporary link. It shows only the fictional documents.
 - The demo setup is part of the final test results, so the demo and the numbers match.
 
 ## Folder layout

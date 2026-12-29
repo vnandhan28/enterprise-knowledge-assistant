@@ -335,4 +335,7 @@ vary. The big model answered once. All four ways use the same search results.
   [policy](https://www.kaggle.com/aup) forbids using its resources for activity that is unrelated to ML and data science. A
   [staff post](https://www.kaggle.com/discussions/product-feedback/766456) from December 2026 names general service hosting as
   something that may lead to action on an account. Neither text was readable in full from here, only as search results. No
-  rule was found that names temporary links. So no link was built, and the user decides how the demo is recorded.
+  rule was found that names temporary links.
+- **Demo, approved by the user on 2026-12-29:** no temporary link. A script inside the Kaggle notebook opens the real page,
+  asks the questions and records the screen. The answers are real, only the clicks are scripted. It is built after the
+  comparison, because it needs the best model.

@@ -224,12 +224,12 @@ Step 8: compare model sizes on a free Kaggle GPU.
 Then add a table comparing quality and speed. Do not compare laptop speed with GPU speed as if equal.
 
 Demo notebook. There is no hosted app: the repo shows a recorded demo made on Kaggle.
-7. First check Kaggle's current rules on temporary app links. If they are not clearly allowed, stop and ask me.
+7. No temporary app link (decision 15). Build this notebook only after the comparison results are back.
 8. Make a second notebook that runs the full app (API, search, access control and Gradio) with the best
    model that fits, 14B or larger. Use the same code as on the laptop. Only the model setting changes.
-9. Protect the temporary link: login required, new random demo passwords for each session, only the page is
-   shared and not the API, only the fictional documents, and no keys printed in the notebook.
-10. End with a cell that shuts down the link, the app and Ollama, and check that the link no longer works.
+9. A script opens the real page inside the notebook, logs in, asks the demo questions and records the screen.
+   Real answers, new random demo passwords for each session, only the fictional documents, no keys printed.
+10. End with a cell that shuts down the app and Ollama, and check that nothing is running any more.
 11. Save the exact settings of the demo, so step 9 can test the same setup.
 12. Run `python -m evals.security` on Kaggle with the demo model and save the report.
 ```
@@ -273,9 +273,8 @@ Step 10: release.
 1. Add GitHub Actions to run formatting checks and tests on every push. No models or keys needed.
 2. Search all files and the full git history for secrets, private paths and personal data.
 3. Clone the repo into a new folder and follow the README exactly. Fix anything that breaks.
-4. Give me a short script to record the demo on Kaggle: a normal question, HR vs IT on salaries, an
-   "I don't know" case and the usage page. Say what to click and type, and remind me to shut the link down.
-   Then turn my recording into a small GIF for the README, with its caption.
+4. Show me the demo recorded on Kaggle: a normal question, HR vs IT on salaries, an "I don't know" case and the
+   usage page. After I approve it, turn it into a small GIF for the README, with its caption.
 5. Write three resume bullets and a short LinkedIn post, using only numbers from results/.
 6. Suggest a repo description and topics, then ask me before you push and create release v1.0.
 ```
