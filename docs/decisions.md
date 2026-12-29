@@ -249,24 +249,27 @@ Written before the judge scored the best two setups (`current-policies` and `cur
   router picks the big model if the question asks for two things, the best chunk is a table, or the best search score is
   below 0.75.
 
-**Result on the 40 dev questions** (`results/routing/comparison.json`). 8 of them always stay local: 7 have a restricted
-section among the search results and 1 found nothing. Each model answered once, from the same search results.
+**Result on the 40 dev questions** (`results/routing/`). 8 of them always stay local: 7 have a restricted section among
+the search results and 1 found nothing. The small model answered everything in two separate runs, because its answers
+vary. The big model answered once. All four ways use the same search results.
 
-| Way | Correct | To big model | Median time | Estimated cost per 1,000 questions |
-|---|---|---|---|---|
-| Always small | 29 | 0 | 5.1 s | $0.00 |
-| Random, average of 10,000 draws | 32.0 | 19 | not calculated | not calculated |
-| Our router | 33 | 19 | 2.2 s | $0.14 |
-| Always big | 34 | 32 | 0.5 s | $0.22 |
+| Way | Correct, run 1 | Correct, run 2 | To big model | Median time | Estimated cost per 1,000 questions |
+|---|---|---|---|---|---|
+| Always small | 29 | 30 | 0 | 5.1 s, 5.0 s | $0.00 |
+| Random, average of 10,000 draws | 32.0 | 32.4 | 19 | not calculated | not calculated |
+| Our router | 33 | 34 | 19 | 2.2 s, 1.1 s | $0.14 |
+| Always big | 34 | 34 | 32 | 0.5 s | $0.22 |
 
 - **The router does not clearly beat random routing.** Random routing with the same share does at least as well in 31% of
-  draws. The limit 0.75 was also chosen on these same questions (the best of six), so even this result flatters it.
-- **Why:** the big model fixed 5 answers and broke none, so any question sent to it can only gain. The router caught 4 of
-  the 5. The fifth (Q021) had a very good search score, 0.87, but the small model still said that it found nothing. Our
-  rules look at the search and the question, and cannot see that the small model will fail.
-- **Always big is better, faster and costs very little.** A router saves about 9 cents per 1,000 questions. Compared with
-  always small, 5 better and 0 worse is still not proof (p = 0.06). We keep the router to show the method and to use fewer
-  of the 100 free requests a day. The reasons that count for a local model are restricted text and the API being down.
+  draws in run 1 and 11% in run 2. The limit 0.75 was also chosen on these questions, as the best of six in run 1, so
+  even this flatters the router.
+- **Why it is so close:** the big model fixed 5 answers in run 1 and 4 in run 2, and broke none. Any question sent to it
+  can only gain, so random routing also gains. With 4 or 5 questions to find, one answer decides the result. In run 1
+  the router missed Q021, but in run 2 the small model got that one right without help.
+- **Always big is at least as good, faster and costs very little.** A router saves about 9 cents per 1,000 questions.
+  5 better and 0 worse than always small is still not proof (p = 0.06, and 0.12 in run 2). We keep the router to show
+  the method and to use fewer of the 100 free requests a day. The reasons that count for a local model are restricted
+  text and the API being down.
 - **Costs are estimated** with the paid prices of $0.33 per million input and $0.71 per million output tokens
   (https://console.groq.com/docs/model/openai/gpt-oss-120b, checked on 2026-12-29). We pay nothing. The local model
   counts as $0, without its electricity.
@@ -287,3 +290,13 @@ section among the search results and 1 found nothing. Each model answered once, 
 - `python -m evals.security` runs all security tests. Both models: 0 of 18 questions leaked, 0 of 5 login attacks got
   through (`results/security/`). Run it after every change of a model, the prompt or a search setting, and in step 8.
 - **Checked in the real app:** it works with the API switched off (`USE_BIG_MODEL=no`) and with Groq unreachable.
+
+## 14. Evaluation before the final test (step 7, part 2)
+
+- **Context precision** was added: 0.89 on dev. A chunk counts as useful if it comes from a needed document.
+- **Consistency:** 10 questions asked 3 times in one session: 9 of 10 always got the same answer. Between two full runs
+  on different occasions, with the same prompts, 6 of 40 answers were worded differently and 1 changed its score. So a
+  difference of one or two questions between setups means nothing. This is more than the 1 of 24 seen in step 6.
+- **Quality gate:** `python -m evals.gate`. The limits are in `app/config.py`. Version 1 would fail it: 26 correct, and
+  3 answers with restricted text, because access control did not exist yet.
+- **Thumbs up or down** are saved in `logs/feedback.jsonl`, without the question or answer, and marked as demo data.

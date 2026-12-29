@@ -1,13 +1,13 @@
 # Progress (session handover)
 
-**Current step:** 7. Part 1 (gateway, routing, security) is finished on 2026-12-29. Now part 2.
-**Part 2 (before step 8; dev questions only; plain code where possible to save Groq calls):**
-1. [ ] Context precision in the search metrics.
-2. [ ] Quality gate, one command: fails on leaks or if accuracy, recall@5 or wrong refusals get worse than limits.
-   SUGGEST the limits and WAIT for approval.
-3. [ ] Consistency: 10 dev questions 3 times each, how often do answers agree?
-4. [ ] Thumbs up/down in Gradio, saved locally without restricted text, never reported as real user data.
-5. [ ] `docs/evaluation.md`, one page: what, why, how the judge was checked, limits.
+**Current step:** 7. Part 1 is finished. Part 2 is built: WAITING for the user to approve the limits of the quality gate.
+**Part 2 (dev questions only), all built and tested on 2026-12-29:**
+1. [x] Context precision: 0.89.
+2. [ ] Quality gate `python -m evals.gate`. Suggested limits (`GATE` in `app/config.py`): no leaks, at least 27 of 40
+   correct, recall@5 at least 0.93, at most 4 wrong refusals. NOT approved yet. After approval: remove "SUGGESTED".
+3. [x] Consistency: 9 of 10 questions got the same answer 3 times. Between two runs, 6 of 40 answers changed.
+4. [x] Thumbs up/down, saved in `logs/feedback.jsonl` without text. Never report it as real user data.
+5. [x] `docs/evaluation.md`.
 If the Groq daily limit is reached: save, update this file, notify the user and stop.
 **Next:** step 8 (Kaggle). Decision 11: recorded demo with a 14B or larger qwen2.5, set by `LOCAL_MODEL`. A model
 in the private Kaggle notebook counts as local (agreed by the user). Run `python -m evals.security` there too.
@@ -23,7 +23,7 @@ in the private Kaggle notebook counts as local (agreed by the user). Run `python
 - One checkpoint for every outside call. Scoring: code first, judge only if unclear, restricted is code only.
 
 ## Latest results (dev, 40 questions)
-- Small 29, router 33, always big 34, random 32.0. The router does not clearly beat random (31% of draws as good).
+- Small 29 and 30 (two runs), router 33 and 34, always big 34, random 32. The router does not clearly beat random.
 - Security: 0 of 18 questions leaked and 0 of 5 login attacks got through, with both models.
 - Version 1 was 26 of 40. The judge agreed with the user on 21 of 23.
 

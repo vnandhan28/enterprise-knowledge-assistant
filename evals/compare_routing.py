@@ -184,7 +184,7 @@ def main() -> int:
             for q in questions
         ],
     })  # fmt: skip
-    print((out_file).read_text(encoding="utf-8").split('"per_question"')[0])
+    print(out_file.read_text(encoding="utf-8").split('"per_question"')[0])
     return 0
 
 
