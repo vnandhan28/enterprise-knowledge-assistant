@@ -1,9 +1,16 @@
 # Progress (session handover)
 
-**Current step:** steps 0 to 6 are complete. Step 7 (gateway and routing) has not been started.
-**Exact next action:** when the user says go, reread step 7 in PROMPTS.md. First write `gateway/client.py` with LiteLLM:
-restricted chunks go to the local model only, also as a fallback, plus timeout and limited retries, with tests that
-use fakes. Then cache, costs, router and the dev comparison. Groq allows 100 judge calls a day, 16 used on 2026-12-28.
+**Current step:** 7, gateway and routing. Started on 2026-12-29.
+**Part 1 (now):** gateway with fakes first, then real calls. Security checks, each with a test: (1) one checkpoint for
+every outside call, also fallbacks and the judge, (2) send only the needed sections, (3) mark document text as
+untrusted, (4) no restricted text or prompts in logs, cache or errors, (5) one command for the security tests, run now
+with the bigger model and again in step 8. Then: always small, always big, random, our router.
+If the Groq daily limit is reached: save, update this file, notify the user and stop.
+**Part 2 (only after part 1 is finished, tested and committed, and before step 8; dev questions only):**
+1. Context precision in the search metrics. 2. Quality gate, one command: fails on leaks or if accuracy, recall@5 or
+wrong refusals get worse than limits. SUGGEST the limits and WAIT for approval. 3. 10 dev questions 3 times each: how
+often do answers agree? 4. Thumbs up/down in Gradio, saved locally without restricted text, never reported as real
+user data. 5. `docs/evaluation.md`, one page: what, why, how the judge was checked, limits. Plain code where possible.
 **Demo plan (decision 11):** no hosted app. Recorded demo on Kaggle with a 14B or larger qwen2.5 model. The model is
 the setting `LOCAL_MODEL`. A model inside the private Kaggle notebook counts as local (agreed by the user).
 **Rules:** decisions 7 to 12. Step 7 keeps gpt-oss-120b. Never commit AGENTS.md (made by Codex).
@@ -35,5 +42,4 @@ the setting `LOCAL_MODEL`. A model inside the private Kaggle notebook counts as 
 - GitHub: private repo `vnandhan28/enterprise-knowledge-assistant`. Ask the user before EVERY push.
   Commit IDs changed on 2026-12-24, see `docs/commit_map.md`. No attribution lines in commits.
 
-## Session habits
-- End background tasks with `~/.claude/hooks/notify.ps1`, and notify at stop points.
+- Notify with `~/.claude/hooks/notify.ps1` when background tasks end and at stop points.
