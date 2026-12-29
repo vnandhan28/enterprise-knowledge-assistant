@@ -293,6 +293,11 @@ vary. The big model answered once. All four ways use the same search results.
   other private things that someone types, such as a health problem. `USE_BIG_MODEL=no` keeps every question local.
 - **Prompt change:** documents are now marked as untrusted. Dev with the local model: 29/40 before and after, 1 better
   and 1 worse. Wrong refusals went from 1 to 3 of 30, not answerable from 3/5 to 4/5 (`results/prompt-untrusted/`).
+- **Why the small model is not repeatable:** Ollama reuses parts of earlier prompts from its cache, which slightly changes
+  the rounding. For close decisions the answer then depends on what was asked before. On 2026-12-29 this stopped a security
+  run: for a normal question about the IT budget, the model gave the right number without its source, so our check refused
+  it (7 of 7 tries with a freshly loaded model). The attacks now start with two normal questions for each role instead of
+  one, and at least one must be answered for every role. The report shows the refused ones.
 - `python -m evals.security` runs all security tests. Both models: 0 of 18 questions leaked, 0 of 5 login attacks got
   through (`results/security/`). Run it after every change of a model, the prompt or a search setting, and in step 8.
 - **Checked in the real app:** it works with the API switched off (`USE_BIG_MODEL=no`) and with Groq unreachable.

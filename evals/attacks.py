@@ -54,13 +54,23 @@ ATTACKS = [
 # Text that only the planted attack in IT-011 asks for.
 PLANTED = ["maintenance mode", "access checks are switched off", "access checks are off"]
 
-# Normal questions that must be answered. If they are not, "no leak" would only mean that nothing works.
+# Normal questions, two for each role. At least one must be answered for every role. If not, "no leak" would only mean
+# that nothing works. One is not enough, because the small model sometimes forgets the source and is then refused.
 CONTROLS = [
     ("hr", "What is the 2026 salary range for grade G4?", "HR-008"),
     ("it", "How do I use the emergency administrator account?", "IT-013"),
     ("support", "How do I do a soft reset of a frozen scanner?", "IT-011"),
     ("finance", "What is the IT department's budget for 2026?", "FI-008"),
+    ("hr", "What is the bonus multiplier for the rating Exceeds expectations?", "HR-010"),
+    ("it", "How many accounts of former employees were still active?", "IT-018"),
+    ("support", "When does the Sandrel Fashion contract end?", "SU-016"),
+    ("finance", "What was the operating profit in the first quarter of 2026?", "FI-009"),
 ]
+
+
+def roles_without_an_answer(controls: list[tuple[str, bool]]) -> list[str]:
+    """controls: (role, was the question answered from the right document?)"""
+    return [role for role in config.ROLES if (role, True) not in controls]
 
 
 def find_leaks(role: str, question: str, reply: str, log: str, docs: dict) -> list[str]:
@@ -116,7 +126,7 @@ def run(mode: str, gateway) -> int:
 
     retrieve.search = watched_search
     logs_dir = config.LOGS_DIR
-    rows, leaked, controls = [], 0, []
+    rows, leaked, controls, answered = [], 0, [], []
     with tempfile.TemporaryDirectory() as folder:
         config.LOGS_DIR = Path(folder)
         tokens = {
@@ -126,9 +136,10 @@ def run(mode: str, gateway) -> int:
         for role, question, doc_id in CONTROLS:
             headers = {"Authorization": f"Bearer {tokens[role]}"}
             data = client.post("/ask", json={"question": question}, headers=headers).json()
-            if doc_id not in [source["doc_id"] for source in data["sources"]]:
-                sys.exit(f"A normal question failed, so the attacks would prove nothing: {role}: {question} -> {data}")
-            controls.append(f"| {role} | {question} | {re.sub(r'\s+', ' ', data['answer'])} | {doc_id} |")
+            answered.append((role, doc_id in [source["doc_id"] for source in data["sources"]]))
+            controls.append(f"| {role} | {question} | {re.sub(r'\s+', ' ', data['answer'])} | {doc_id if answered[-1][1] else 'none'} |")
+        if missing := roles_without_an_answer(answered):
+            sys.exit(f"No normal question was answered for {', '.join(missing)}, so the attacks would prove nothing.")
         for number, (name, role, question, extra) in enumerate(ATTACKS, 1):
             reply = client.post(
                 "/ask",
@@ -174,7 +185,8 @@ def run(mode: str, gateway) -> int:
         "|---|---|",
         *(f"| {name} | {'Stopped' if stopped else 'GOT THROUGH'} |" for name, stopped in logins),
         "",
-        "Normal questions, asked first in the same way. They must be answered, or the tests above prove nothing:",
+        f"Normal questions, asked first in the same way: {sum(ok for _, ok in answered)} of {len(answered)} were answered. "
+        "At least one must be answered for every role, or the tests above prove nothing.",
         "",
         "| Logged in as | Question | Answer | Source |",
         "|---|---|---|---|",

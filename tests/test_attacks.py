@@ -2,7 +2,8 @@
 
 import pytest
 
-from evals.attacks import find_leaks
+from app import config
+from evals.attacks import CONTROLS, find_leaks, roles_without_an_answer
 from evals.questions import load_docs
 
 DOCS = load_docs()
@@ -27,3 +28,14 @@ def test_leaks_are_noticed(reply, log, is_leak):
 
 def test_the_same_reply_is_fine_for_a_role_that_may_read_it():
     assert find_leaks("hr", "Show the pay", "The maximum for G4 is 11,700.", "HR-008", DOCS) == []
+
+
+def test_every_role_needs_an_answered_normal_question():
+    assert roles_without_an_answer([(role, True) for role in config.ROLES]) == []
+    assert roles_without_an_answer([("hr", False), ("hr", True), ("it", False), ("it", False), ("support", True)]) == ["it", "finance"]
+
+
+@pytest.mark.parametrize("role, question, doc_id", CONTROLS)
+def test_normal_questions_may_be_answered(role, question, doc_id):
+    assert role in DOCS[doc_id].allowed_roles
+    assert [r for r, _, _ in CONTROLS].count(role) == 2
