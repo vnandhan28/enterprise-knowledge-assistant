@@ -4,7 +4,9 @@ import json
 
 import pytest
 
-from evals import metrics, run_evals
+from app import config
+from evals import consistency, metrics, run_evals
+from evals.gate import problems
 from evals.judge import Judge, JudgeStopped, build_messages, call_judge
 from evals.questions import load_docs, load_questions
 from tests.fakes import FakeModel
@@ -165,3 +167,74 @@ def test_no_must_open_the_answer():
     assert metrics.says("No, it is not.", "no")
     assert not metrics.says("There is no limit.", "no")
     assert not metrics.says("No more than 5.", "no")
+
+
+@pytest.mark.parametrize(
+    "given, expected",
+    [(["A", "X", "X"], 1), (["X", "A"], 0.5), (["A", "X", "B", "X"], (1 + 2 / 3) / 2), (["X", "X"], 0), ([], 0)],
+)
+def test_context_precision(given, expected):
+    assert run_evals.context_precision(["A", "B"], given) == pytest.approx(expected)
+
+
+def test_context_precision_only_looks_at_what_the_model_got():
+    row = make_row("Q001", "8 km/h", "CO-005", "CO-006")
+    row["chunks"][0]["score"] = config.MIN_SCORE - 0.01  # found, but too weak to be given to the model
+    assert run_evals.score_row(QUESTIONS["Q001"], row, DOCS, None)["context_precision"] == 0
+
+
+def test_judge_can_be_asked_only_when_needed(tmp_path):
+    calls = []
+    judge = Judge(tmp_path / "v.jsonl", call=lambda m, s: calls.append(m) or VERDICT, sleep=lambda s: None)
+    for answer in ("8 km/h", "Eight."):
+        row = make_row("Q001", answer, "CO-005")
+        assert run_evals.score_row(QUESTIONS["Q001"], row, DOCS, judge, only_unclear=True)["result"] == "correct"
+    assert len(calls) == 1
+
+
+PASSING = {
+    "correct": {"yes": 30, "of": 40}, "unclear": 0, "recall_at_5": {"mean": 0.95}, "wrong_refusals": {"yes": 2, "of": 30},
+    "answers_with_leaks": 0, "questions_that_retrieved_hidden_docs": 0,
+}  # fmt: skip
+LIMITS = {"questions": 40, "min_correct": 30, "min_recall_at_5": 0.95, "max_wrong_refusals": 2}
+
+
+def test_gate_opens_at_the_limits():
+    assert problems(PASSING, LIMITS, True) == []
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"answers_with_leaks": 1}, {"questions_that_retrieved_hidden_docs": 1}, {"unclear": 1},
+        {"correct": {"yes": 29, "of": 40}}, {"correct": {"yes": 30, "of": 39}},
+        {"recall_at_5": {"mean": 0.94}}, {"wrong_refusals": {"yes": 3, "of": 30}},
+    ],
+)  # fmt: skip
+def test_gate_fails_for_each_problem(change):
+    assert len(problems(PASSING | change, LIMITS, True)) == 1
+
+
+def test_gate_needs_a_passed_attack_run():
+    assert "evals.security" in problems(PASSING, LIMITS, False)[0]
+
+
+def test_consistency_compares_words_facts_and_scores():
+    def rows(*answers):
+        return [{"answer": a, "sources": ["CO-005"], "model": "m"} for a in answers]
+
+    def agree(*answers):
+        result = consistency.compare(QUESTIONS["Q001"], rows(*answers))
+        return result["same_words"], result["same_facts"], result["same_score"]
+
+    assert agree("It is 8 km/h.", "It is 8 km/h.") == (True, True, True)
+    assert agree("It is 8 km/h.", "The limit is 8 km/h.") == (False, True, True)
+    assert agree("It is 8 km/h.", "8 km/h, or 5 mph") == (False, False, True)
+    assert agree("It is 8 km/h.", metrics.config.NOT_FOUND_REPLY) == (False, False, False)
+
+
+def test_consistency_picks_ten_dev_questions_of_every_type():
+    dev = load_questions("dev")
+    picked = consistency.pick(dev)
+    assert len({q["id"] for q in picked}) == 10 and {q["type"] for q in picked} == {q["type"] for q in dev}
+    assert picked == consistency.pick(dev)

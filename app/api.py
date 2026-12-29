@@ -5,6 +5,7 @@ The login is for a demo only and is not production security. See app/auth.py.
 
 import json
 import logging
+import secrets
 import time
 from datetime import datetime, timezone
 
@@ -22,6 +23,7 @@ app = FastAPI(title="Enterprise Knowledge Assistant")
 read_token = HTTPBearer(auto_error=False)
 logger = logging.getLogger("uvicorn.error")
 gateway = Gateway()
+waiting_for_feedback: dict[str, tuple[auth.Session, dict]] = {}  # answer_id: who asked, and its log line
 
 
 class LoginRequest(BaseModel):
@@ -31,6 +33,11 @@ class LoginRequest(BaseModel):
 
 class AskRequest(BaseModel):
     question: str
+
+
+class FeedbackRequest(BaseModel):
+    answer_id: str
+    helpful: bool
 
 
 def current_session(token: HTTPAuthorizationCredentials | None = Depends(read_token)) -> auth.Session:
@@ -48,7 +55,13 @@ def answer(question: str, role: str) -> generate.Answer:
     return gateway.answer(question, chunks, role, ingest.index_version(index))
 
 
-def write_log(role: str, result: generate.Answer, seconds: float) -> None:
+def add_line(file_name: str, line: dict) -> None:
+    config.LOGS_DIR.mkdir(exist_ok=True)
+    with open(config.LOGS_DIR / file_name, "a", encoding="utf-8") as file:
+        file.write(json.dumps(line) + "\n")
+
+
+def write_log(role: str, result: generate.Answer, seconds: float) -> dict:
     """Save one line per question. The question, the answer and document text are never saved."""
     line = {
         "time": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -64,9 +77,8 @@ def write_log(role: str, result: generate.Answer, seconds: float) -> None:
         "fallback": result.fallback,
         "attempts": result.attempts,
     }
-    config.LOGS_DIR.mkdir(exist_ok=True)
-    with open(config.LOGS_DIR / "questions.jsonl", "a", encoding="utf-8") as file:
-        file.write(json.dumps(line) + "\n")
+    add_line("questions.jsonl", line)
+    return line
 
 
 @app.post("/login")
@@ -92,7 +104,11 @@ def ask(request: AskRequest, session: auth.Session = Depends(current_session)) -
         logger.error("No model could answer.")
         raise HTTPException(503, "The language model is not available right now. Please try again later.") from None
     seconds = round(time.perf_counter() - start, 2)
-    write_log(session.role, result, seconds)
+    line = write_log(session.role, result, seconds)
+    answer_id = secrets.token_urlsafe(12)
+    waiting_for_feedback[answer_id] = (session, line)
+    while len(waiting_for_feedback) > config.FEEDBACK_WAITING:
+        waiting_for_feedback.pop(next(iter(waiting_for_feedback)))  # the oldest
 
     titles = {chunk.doc_id: f"{chunk.title} (version {chunk.version})" for chunk in result.chunks}
     return {
@@ -101,7 +117,24 @@ def ask(request: AskRequest, session: auth.Session = Depends(current_session)) -
         "model": result.model,
         "cached": result.cached,
         "seconds": seconds,
+        "answer_id": answer_id,
     }
+
+
+@app.post("/feedback")
+def feedback(request: FeedbackRequest, session: auth.Session = Depends(current_session)) -> dict:
+    """Save a thumbs up or down, once per answer, only from the user who asked. No text is saved.
+
+    The project has no real users, so every line is marked as demo data.
+    """
+    asked_by, line = waiting_for_feedback.get(request.answer_id, (None, {}))
+    if asked_by is not session:
+        raise HTTPException(404, "This answer cannot be rated any more.")
+    del waiting_for_feedback[request.answer_id]
+    kept = {name: line[name] for name in ("role", "doc_ids", "model", "reason", "cached")}
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    add_line("feedback.jsonl", {"time": now, "helpful": request.helpful, **kept, "data": "demo"})
+    return {"saved": True}
 
 
 @app.get("/usage")

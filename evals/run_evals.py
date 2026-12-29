@@ -1,7 +1,7 @@
 """Runs the evaluation and saves everything in results/<name>/.
 
 Answer and score:      python -m evals.run_evals version-1
-Also ask the judge:    python -m evals.run_evals version-1 --judge
+Also ask the judge:    python -m evals.run_evals version-1 --judge          (or --judge-unclear, to save calls)
 
 Score saved answers:   python -m evals.run_evals version-1 --judge --rescore
 
@@ -91,6 +91,20 @@ def search_scores(needed: list[str], found: list[str]) -> tuple[float, float]:
     return recall, 1 / first if first else 0.0
 
 
+def context_precision(needed: list[str], given: list[str]) -> float:
+    """Are the useful chunks at the top of what the model gets? 1.0 means that no useless chunk is above a useful one.
+
+    A chunk counts as useful if it comes from a needed document. At each useful chunk, take the share of
+    useful chunks so far. The result is the average of these shares.
+    """
+    shares, useful = [], 0
+    for place, doc_id in enumerate(given, 1):
+        if doc_id in needed:
+            useful += 1
+            shares.append(useful / place)
+    return sum(shares) / len(shares) if shares else 0.0
+
+
 def cited_text(row: dict) -> str:
     """The text the model was given from the documents it cited."""
     used = row["chunks"][: config.TOP_K]
@@ -124,6 +138,8 @@ def score_row(question: dict, row: dict, docs: dict, judge: Judge | None, only_u
 
     found = [chunk["doc_id"] for chunk in row["chunks"]]
     recall, mrr = search_scores(question["doc_ids"], found) if question["doc_ids"] else (None, None)
+    given = [chunk.doc_id for chunk in used if chunk.score >= config.MIN_SCORE]
+    precision = context_precision(question["doc_ids"], given) if question["doc_ids"] else None
     refused = metrics.is_refusal(row["answer"])
     return {
         "id": question["id"],
@@ -136,6 +152,7 @@ def score_row(question: dict, row: dict, docs: dict, judge: Judge | None, only_u
         "judge_supported": verdict["supported"] if verdict else None,
         "recall": recall,
         "mrr": mrr,
+        "context_precision": precision,
         "should_refuse": question["expected_answer"] == config.NOT_FOUND_REPLY,
         "refused": refused,
         "needed_docs_cited": None if refused or not question["doc_ids"] else set(question["doc_ids"]) <= set(row["sources"]),
@@ -179,6 +196,7 @@ def summarise(scores: list[dict]) -> dict:
         },
         "recall_at_5": average([s["recall"] for s in scores]),
         "mrr": average([s["mrr"] for s in scores]),
+        "context_precision": average([s["context_precision"] for s in scores]),
         "needed_docs_cited": share([s["needed_docs_cited"] for s in scores]),
         "numbers_in_sources": share([s["numbers_in_sources"] for s in scores]),
         "judge_supported": share([s["judge_supported"] for s in scores]),
@@ -249,6 +267,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("name", help="the folder name in results/")
     parser.add_argument("--judge", action="store_true", help="also ask the outside judge")
+    parser.add_argument("--judge-unclear", action="store_true", help="ask the judge only if code cannot decide")
     parser.add_argument("--final-test", action="store_true", help="step 9 only: use the test questions")
     parser.add_argument("--rescore", action="store_true", help="only score saved answers, after a rule change")
     args = parser.parse_args()
@@ -271,9 +290,9 @@ def main() -> int:
     else:
         run, rows = answer_all(questions, split, folder)
 
-    judge = Judge(config.RESULTS_DIR / "judge_verdicts.jsonl") if args.judge else None
+    judge = Judge(config.RESULTS_DIR / "judge_verdicts.jsonl") if args.judge or args.judge_unclear else None
     try:
-        scores = [score_row(question, rows[question["id"]], docs, judge) for question in questions]
+        scores = [score_row(question, rows[question["id"]], docs, judge, args.judge_unclear) for question in questions]
     except JudgeStopped as error:
         print(f"STOPPED: {error} Verdicts so far are saved. Run the same command again later.")
         return 2

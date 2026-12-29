@@ -191,6 +191,8 @@ def test_blocked_and_missing_documents_get_the_same_reply(ask, monkeypatch):
     missing = ask("it", "What is the menu on the moon base?")[0].json()
     for reply in (blocked, missing):
         reply.pop("seconds")
+    ids = [reply.pop("answer_id") for reply in (blocked, missing)]  # random, so they say nothing
+    assert ids[0] != ids[1] and len(ids[0]) == len(ids[1])
     assert blocked == missing
     assert blocked["answer"] == config.NOT_FOUND_REPLY and blocked["sources"] == []
 

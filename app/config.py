@@ -85,6 +85,10 @@ PRICE_SOURCE = "https://console.groq.com/docs/model/openai/gpt-oss-120b, checked
 # Cache, in memory only. Answers from restricted text are never kept.
 CACHE_SIZE = 200
 CACHE_MINUTES = 60
+FEEDBACK_WAITING = 200  # how many answers can still get a thumbs up or down
+
+# The quality gate (python -m evals.gate) fails if a dev run is worse than this. SUGGESTED, not approved yet.
+GATE = {"questions": 40, "min_correct": 27, "min_recall_at_5": 0.93, "max_wrong_refusals": 4}
 
 MODEL_TIMEOUT = 180  # seconds
 CONTEXT_TOKENS = 4096  # how much text the model can hold

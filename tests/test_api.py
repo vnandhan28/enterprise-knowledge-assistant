@@ -104,3 +104,24 @@ def test_usage_needs_a_login_and_shows_only_totals(client):
     usage = client.get("/usage", headers=log_in(client, "it"))
     assert usage.json()["questions"] == 1
     assert "HR-008" not in usage.text and "hr" not in usage.text.split('"price_source"')[0]
+
+
+def test_feedback_is_saved_without_any_text(client, tmp_path):
+    headers = log_in(client)
+    answer_id = client.post("/ask", json={"question": "Max pay G5?"}, headers=headers).json()["answer_id"]
+    assert client.post("/feedback", json={"answer_id": answer_id, "helpful": False}, headers=headers).status_code == 200
+    raw = (tmp_path / "feedback.jsonl").read_text(encoding="utf-8")
+    line = json.loads(raw)
+    assert set(line) == {"time", "helpful", "role", "doc_ids", "model", "reason", "cached", "data"}
+    assert (line["helpful"], line["data"]) == (False, "demo")
+    assert "17,900" not in raw and "Max pay" not in raw
+
+
+def test_feedback_counts_once_and_only_from_the_user_who_asked(client, tmp_path):
+    headers = log_in(client)
+    vote = {"answer_id": client.post("/ask", json={"question": "Hi"}, headers=headers).json()["answer_id"], "helpful": True}
+    assert client.post("/feedback", json=vote).status_code == 401
+    assert client.post("/feedback", json=vote, headers=log_in(client, "it")).status_code == 404
+    assert client.post("/feedback", json=vote | {"answer_id": "made-up"}, headers=headers).status_code == 404
+    assert [client.post("/feedback", json=vote, headers=headers).status_code for _ in range(2)] == [200, 404]
+    assert len((tmp_path / "feedback.jsonl").read_text(encoding="utf-8").splitlines()) == 1

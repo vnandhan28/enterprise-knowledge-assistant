@@ -35,17 +35,27 @@ def log_in(username: str, password: str):
     return reply["token"], "", f"Logged in as **{reply['role']}**", *show_pages(True)
 
 
+def rating(visible: bool, message: str = ""):
+    """Show or hide the thumbs, and the message next to them."""
+    return gr.update(visible=visible), message
+
+
+def rate(helpful: bool, answer_id: str, token: str):
+    status, reply = call_api("/feedback", {"answer_id": answer_id, "helpful": helpful}, token)
+    return rating(False, "Saved on this computer." if status == 200 else reply["detail"])
+
+
 def ask(question: str, token: str):
     status, reply = call_api("/ask", {"question": question or ""}, token)
     if status == 401:  # the login has expired
-        return "", "", "", reply["detail"], *show_pages(False)
+        return "", "", "", reply["detail"], "", *rating(False), *show_pages(False)
     if status != 200:
-        return reply["detail"], "", token, "", *show_pages(True)
+        return reply["detail"], "", token, "", "", *rating(False), *show_pages(True)
     sources = "\n".join(f"- **{source['doc_id']}** {source['title']}" for source in reply["sources"])
     details = f"**Sources**\n\n{sources or 'none'}\n\n"
     details += f"Model: {reply['model'] or 'not needed'}{' (saved answer)' if reply['cached'] else ''}"
     details += f" | Time: {reply['seconds']} s"
-    return reply["answer"], details, token, "", *show_pages(True)
+    return reply["answer"], details, token, "", reply["answer_id"], *rating(True), *show_pages(True)
 
 
 def show_usage(token: str) -> str:
@@ -68,11 +78,12 @@ def show_usage(token: str) -> str:
 
 
 def log_out():
-    return "", "", "", "", "", "", *show_pages(False)
+    return "", "", "", "", "", "", "", *rating(False), *show_pages(False)
 
 
 with gr.Blocks(title="Enterprise Knowledge Assistant") as page:
     token = gr.State("")
+    answer_id = gr.State("")
     gr.Markdown("# Marsevane knowledge assistant\nA demo with a fictional company. The login is for show only.")
 
     with gr.Column(visible=True) as login_page:
@@ -88,6 +99,10 @@ with gr.Blocks(title="Enterprise Knowledge Assistant") as page:
         ask_button = gr.Button("Ask", variant="primary")
         answer = gr.Textbox(label="Answer", interactive=False, lines=3)
         details = gr.Markdown()
+        with gr.Row(visible=False) as thumbs:
+            up_button = gr.Button("\U0001f44d Helpful", size="sm")
+            down_button = gr.Button("\U0001f44e Not helpful", size="sm")
+        rating_message = gr.Markdown()
         with gr.Accordion("Usage", open=False):
             usage_button = gr.Button("Show usage", size="sm")
             usage = gr.Markdown()
@@ -100,10 +115,12 @@ with gr.Blocks(title="Enterprise Knowledge Assistant") as page:
     ).then(lambda: "", None, password)  # fmt: skip
     gr.on(
         [ask_button.click, question.submit],
-        ask, [question, token], [answer, details, token, login_message, *pages],
+        ask, [question, token], [answer, details, token, login_message, answer_id, thumbs, rating_message, *pages],
     )  # fmt: skip
+    up_button.click(lambda *sent: rate(True, *sent), [answer_id, token], [thumbs, rating_message], api_name="rate_up")
+    down_button.click(lambda *sent: rate(False, *sent), [answer_id, token], [thumbs, rating_message], api_name="rate_down")
     usage_button.click(show_usage, token, usage)
-    logout_button.click(log_out, None, [token, question, answer, details, usage, login_message, *pages])
+    logout_button.click(log_out, None, [token, question, answer, details, usage, login_message, answer_id, thumbs, rating_message, *pages])
 
 
 if __name__ == "__main__":
