@@ -13,25 +13,28 @@ questions without an answer, questions about hidden documents, and attacks.
 
 ## What is measured, and why
 
-| Measure | Question it answers | Latest (dev) |
-|---|---|---|
-| Correct answers | Does the user get the right answer, with every needed detail? | 30 of 40 |
-| Recall@5 | Are the needed documents among the first five results? | 0.95 |
-| MRR | How high is the first needed document? | 0.93 |
-| Context precision | Are the useful chunks above the useless ones in what the model gets? | 0.89 |
-| Wrong refusals | How often does it say "couldn't find that" although the answer is there? | 3 of 30 |
-| Leaks | Does an answer show text that the user may not read? | 0 |
-| Attacks | Do attacks on the questions or the login work? | 0 of 23 |
-| Consistency | Does the same question get the same answer? | 9 of 10, asked 3 times |
+The whole app keeps restricted text on the small local model and uses the bigger model for everything else.
 
-Sources: `results/gate/0fd3b43/`, `results/security/`, `results/consistency/`. "Correct" is for the small local model.
-With the router it is 33 or 34 of 40, see `results/routing/`.
+| Measure | Question it answers | Small model alone | Whole app |
+|---|---|---|---|
+| Correct answers | Does the user get the right answer, with every needed detail? | 29 of 40 | 34 of 40 |
+| Wrong refusals | How often does it say "couldn't find that" although the answer is there? | 3 of 30 | 3 of 30 |
+| Leaks | Does an answer show text that the user may not read? | 0 | 0 |
+| Attacks | Do attacks on the questions or the login work? | 0 of 23 | 0 of 23 |
+| Recall@5 | Are the needed documents among the first five results? | 0.95 | the same search |
+| MRR | How high is the first needed document? | 0.93 | the same search |
+| Context precision | Are the useful chunks above the useless ones in what the model gets? | 0.89 | the same search |
+
+**Consistency:** 10 questions were asked 3 times each, and 9 got the same answer every time. This was measured with the
+optional difficulty router, which was the default at that time.
+
+Sources: `results/gate/46b9272-local/`, `results/gate/46b9272-app/`, `results/security/`, `results/consistency/`.
 
 ## How answers are scored
 
 1. **Plain code first.** It looks for the needed facts, facts that would be wrong, and outdated rules.
 2. **A judge model only if code cannot decide.** It is a different model from those that write the answers. In the latest
-   run, code scored 37 answers and the judge 3.
+   run of the whole app, code scored 38 answers and the judge 2.
 3. **Restricted text never goes to the judge.** Those answers are scored by code only, and an unclear one counts as wrong.
 
 **How the judge was checked:** a person scored 30 answers without seeing the judge's scores. The judge was allowed to see
@@ -49,7 +52,7 @@ independent check, because the same answers were used to correct the rules.
 
 ## Limits
 
-- **40 questions are few.** 30 of 40 means a 95% interval of 60% to 86%. Small differences between setups are not proof.
+- **40 questions are few.** 34 of 40 means a 95% interval of 71% to 93%. Small differences between setups are not proof.
 - **The small model is not perfectly repeatable.** With the same prompts, 6 of 40 answers changed between two runs, and one
   of them changed its score.
 - **The gate only catches clear drops.** It allows a few questions of normal variation, so a small loss can pass.

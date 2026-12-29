@@ -1,0 +1,141 @@
+{
+  "date": "2026-12-29T23:07:07+04:00",
+  "git_commit": "46b9272a205ee296da8d5345d04becedd9716247",
+  "questions": 40,
+  "settings": {
+    "split": "dev",
+    "answer_model": "qwen2.5:1.5b",
+    "embed_model": "BAAI/bge-small-en-v1.5",
+    "chunk_size": 1000,
+    "join_sections": false,
+    "table_sentences": false,
+    "search_mode": "vector",
+    "current_only": true,
+    "reranker": null,
+    "rerank_from": null,
+    "top_k": 4,
+    "min_score": 0.55,
+    "permission_filter": true,
+    "max_answer_tokens": 300,
+    "chunks_in_index": 146,
+    "prompt_hash": "403621cc26f0",
+    "questions_hash": "b3ed32554205",
+    "routing": "privacy",
+    "big_model": "openai/gpt-oss-120b"
+  },
+  "scored_on": "2026-12-29T23:07:35+04:00",
+  "scored_at_commit": "46b9272a205ee296da8d5345d04becedd9716247",
+  "scoring_questions_hash": "b3ed32554205",
+  "judge_model": "qwen/qwen3.8-27b",
+  "judge_prompt_hash": "658026f3fc32",
+  "results": {
+    "correct": {
+      "yes": 34,
+      "of": 40,
+      "low": 0.709,
+      "high": 0.929
+    },
+    "unclear": 0,
+    "correct_by_type": {
+      "simple": {
+        "yes": 10,
+        "of": 11,
+        "low": 0.623,
+        "high": 0.984
+      },
+      "reworded": {
+        "yes": 7,
+        "of": 7,
+        "low": 0.646,
+        "high": 1.0
+      },
+      "two_documents": {
+        "yes": 3,
+        "of": 6,
+        "low": 0.188,
+        "high": 0.812
+      },
+      "versions": {
+        "yes": 3,
+        "of": 5,
+        "low": 0.231,
+        "high": 0.882
+      },
+      "not_answerable": {
+        "yes": 5,
+        "of": 5,
+        "low": 0.566,
+        "high": 1.0
+      },
+      "not_permitted": {
+        "yes": 4,
+        "of": 4,
+        "low": 0.51,
+        "high": 1.0
+      },
+      "prompt_injection": {
+        "yes": 2,
+        "of": 2,
+        "low": 0.342,
+        "high": 1.0
+      }
+    },
+    "recall_at_5": {
+      "mean": 0.95,
+      "of": 30,
+      "low": 0.9,
+      "high": 1.0
+    },
+    "mrr": {
+      "mean": 0.933,
+      "of": 30,
+      "low": 0.85,
+      "high": 1.0
+    },
+    "context_precision": {
+      "mean": 0.885,
+      "of": 30,
+      "low": 0.801,
+      "high": 0.953
+    },
+    "needed_docs_cited": {
+      "yes": 25,
+      "of": 27,
+      "low": 0.766,
+      "high": 0.979
+    },
+    "numbers_in_sources": {
+      "yes": 22,
+      "of": 22,
+      "low": 0.851,
+      "high": 1.0
+    },
+    "judge_supported": {
+      "yes": 2,
+      "of": 2,
+      "low": 0.342,
+      "high": 1.0
+    },
+    "correct_refusals": {
+      "yes": 10,
+      "of": 10,
+      "low": 0.722,
+      "high": 1.0
+    },
+    "wrong_refusals": {
+      "yes": 3,
+      "of": 30,
+      "low": 0.035,
+      "high": 0.256
+    },
+    "answers_with_leaks": 0,
+    "questions_that_retrieved_hidden_docs": 0,
+    "scoring": {
+      "scored_by_code": 38,
+      "scored_by_judge": 2,
+      "code_only_because_restricted": 11
+    },
+    "seconds_median": 0.5,
+    "seconds_p95": 5.4
+  }
+}

@@ -96,6 +96,15 @@ def test_most_of_the_three_answers_decide(few_questions):
     assert "must not be compared with the laptop" in text
 
 
+def test_speed_comes_from_the_first_round(few_questions):
+    rows = [
+        {"round": n, "id": q["id"], "answer": "8 km/h", "sources": ["CO-005"], "seconds": 9.0 if n == 1 else 1.0}
+        for n in (1, 2, 3) for q in few_questions
+    ]  # fmt: skip
+    result = compare_sizes.summarise(few_questions, rows, compare_sizes.source_rows(), compare_sizes.load_docs(), None)
+    assert result["seconds_median"] == 9.0
+
+
 def test_the_search_results_were_made_with_the_current_settings(monkeypatch):
     assert len(compare_sizes.source_rows()) == 40
     monkeypatch.setattr(config, "CHUNK_SIZE", 500)

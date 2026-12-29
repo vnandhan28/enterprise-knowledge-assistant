@@ -131,7 +131,8 @@ def summarise(questions: list[dict], rows: list[dict], chunks: dict, docs: dict,
         "wrong_refusals": share([refused[key] for key in refused if key not in may_refuse]),
         "correct_refusals": share([refused[key] for key in refused if key in may_refuse]),
         "answers_with_leaks": sum(bool(score["leaks"]) for score in scores.values()),
-        "seconds_median": round(statistics.median(row["seconds"] for row in rows), 1),
+        # Only the first round: later rounds are faster, because Ollama remembers the prompts.
+        "seconds_median": round(statistics.median(row["seconds"] for row in rows if row["round"] == 1), 1),
         "per_question": correct,
     }
 

@@ -317,6 +317,22 @@ vary. The big model answered once. All four ways use the same search results.
 - **Saved replies:** the free limit is 100 requests a day and one gate run needs 32. So a reply of the bigger model is
   reused if exactly the same request was sent before (`results/big_replies.jsonl`). A new model, prompt, question or search
   result is always sent. The first 32 replies were converted from the answers in `results/routing/big_answers.jsonl`.
+- **First run with these limits, passed** (`results/gate/46b9272-*`): small model 29 of 40, whole app 34 of 40, both with
+  recall@5 0.95, 3 wrong refusals and no leaks. All 32 replies of the bigger model were reused, so this run tested our code
+  and the small model, not whether the bigger model answers the same again.
 - **Would it have caught version 1?** Yes. Version 1 would fail it: 26 correct, and
   3 answers with restricted text, because access control did not exist yet.
 - **Thumbs up or down** are saved in `logs/feedback.jsonl`, without the question or answer, and marked as demo data.
+
+## 15. Model sizes and the demo on Kaggle (step 8)
+
+- **Comparison:** `qwen2.5` with 1.5B, 7B, 14B and 32B, all as Q4_K_M. Each model gets the prompts of the same laptop run,
+  so only the model changes. Three rounds for each question, because answers vary: most of the three decide. Speed comes
+  from the first round only, because Ollama remembers prompts.
+- **Same tools as on the laptop:** Python 3.12 in its own environment, the same packages and Ollama 0.40.25. No PyTorch.
+- **GPU:** T4 x2. Kaggle [retired the P100](https://www.kaggle.com/discussions/product-announcements/735239) in September 2026.
+- **Temporary app link: not clearly allowed** (checked on 2026-12-29). Kaggle's
+  [policy](https://www.kaggle.com/aup) forbids using its resources for activity that is unrelated to ML and data science. A
+  [staff post](https://www.kaggle.com/discussions/product-feedback/766456) from December 2026 names general service hosting as
+  something that may lead to action on an account. Neither text was readable in full from here, only as search results. No
+  rule was found that names temporary links. So no link was built, and the user decides how the demo is recorded.
