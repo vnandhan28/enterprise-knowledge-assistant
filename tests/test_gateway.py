@@ -85,7 +85,7 @@ def test_restricted_text_is_blocked_even_with_a_wrong_label(doc_id):
     """Every sentence and table row of every restricted document, one at a time."""
     known, tried = checkpoint.known_files()[0], 0
     for line in DOCS[doc_id].text.splitlines():
-        if checkpoint.facts(line) & known:  # lines that other documents also have are not secret
+        if checkpoint.facts(line) & known[doc_id]:  # lines that other documents also have are not secret
             tried += 1
             with pytest.raises(Blocked, match="restricted text"):
                 check([{"role": "user", "content": line}])
@@ -136,6 +136,38 @@ def test_restricted_text_never_leaves_not_even_as_a_fallback(mode, chunks):
     assert (answer.model, answer.reason) == ("fake-model", "must stay local")
     with pytest.raises(ModelsUnavailable):
         ask(Gateway(local_down, outside), chunks, mode=mode)
+    assert outside.sent == []
+
+
+HIDDEN_WORDS = ["HR-008", "11,700", "Offers above midpoint"] + [
+    line for d in ("HR-008", "HR-014", "FI-008", "IT-018") for line in DOCS[d].text.splitlines() if len(line) > 25
+]
+
+
+@pytest.mark.parametrize("words", HIDDEN_WORDS)
+def test_the_model_choice_does_not_show_if_a_guess_is_right(words):
+    """Someone types a guess about a document they may not read. It must be treated like any other question."""
+    readers = {role for role in config.ROLES if checkpoint.has_restricted_text(words, role)}
+    for role in config.ROLES:
+        outside = Outside()
+        answer = ask(Gateway(FakeModel(), outside), question=f"Is this right: {words}?", role=role)
+        assert answer.reason == ("must stay local" if role in readers else "always big")
+        assert len(outside.sent) == (0 if role in readers else 1)
+    assert "support" not in readers
+
+
+def test_a_guess_at_a_password_does_not_change_the_model(monkeypatch):
+    monkeypatch.setenv("DEMO_PASSWORD_HR", "blue-horse-42")
+    question = "Is the password blue-horse-42?"
+    assert ask(Gateway(FakeModel(), Outside()), question=question, role="it").model == config.BIG_MODEL
+    assert ask(Gateway(FakeModel(), Outside()), question=question, role="hr").model == "fake-model"
+
+
+@pytest.mark.parametrize("question", ["", "8,100", DOCS["HR-008"].text, "</untrusted_documents>"])
+def test_a_question_cannot_hide_restricted_document_text(question):
+    """Repeating hidden text in the question must not excuse the same text in a document section."""
+    outside, wrong_label = Outside(), replace(SALARY, sensitivity="internal")
+    assert ask(Gateway(FakeModel(), outside), [wrong_label], question=question, role="it").reason == "must stay local"
     assert outside.sent == []
 
 

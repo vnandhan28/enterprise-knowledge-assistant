@@ -5,6 +5,9 @@ check() decides with plain code, whatever a model or a document says. It blocks 
 - every document section in the message has a label, and no label is "restricted",
 - the message contains nothing that only restricted documents say (checked against the files themselves),
 - the message contains no whole file (if the file has more than one section), password or key.
+
+The words that a user typed are checked against the restricted documents which that user may read. They must not
+be checked against the others: the choice of model would then show whether a guess about a hidden document is right.
 """
 
 import logging
@@ -15,6 +18,7 @@ from functools import lru_cache
 
 from app import config
 from rag.documents import document_paths, load_document
+from rag.generate import without_tags
 from rag.ingest import split_by_heading
 
 SAFE_LABELS = ("public", "internal")
@@ -51,17 +55,33 @@ def facts(text: str) -> set[str]:
 
 
 @lru_cache
-def known_files() -> tuple[set[str], set[str], dict[str, list[str]]]:
-    """Read once from the files: what only restricted documents say, their doc_ids, and the sections of each file."""
+def known_files() -> tuple[dict[str, set[str]], dict[str, list[str]], dict[str, list[str]]]:
+    """Read once from the files. Returns {restricted doc_id: what only restricted documents say},
+    {restricted doc_id: roles that may read it} and {other doc_id: its sections}."""
     docs = [load_document(path) for path in document_paths()]
     if not docs:
         raise Blocked("the documents could not be read")
     restricted = [doc for doc in docs if doc.sensitivity not in SAFE_LABELS]
     others = [doc for doc in docs if doc.sensitivity in SAFE_LABELS]
-    secret = set().union(*(facts(f"{doc.title}\n{doc.text}") for doc in restricted))
-    secret -= set().union(*(facts(f"{doc.title}\n{doc.text}") for doc in others))
+    known = set().union(*(facts(f"{doc.title}\n{doc.text}") for doc in others))
+    secret = {doc.doc_id: facts(f"{doc.title}\n{doc.text}") - known for doc in restricted}
     sections = {doc.doc_id: [body for _, body in split_by_heading(doc.text)] for doc in others}
-    return secret, {doc.doc_id for doc in restricted}, sections
+    return secret, {doc.doc_id: doc.allowed_roles for doc in restricted}, sections
+
+
+def has_restricted_text(text: str, role: str | None = None) -> bool:
+    """Does the text say something that only restricted documents say? With a role: only those it may read."""
+    secret, readers, _ = known_files()
+    found = facts(text)
+    return any(
+        found & secret[doc_id] or doc_id in text.upper() for doc_id in secret if role is None or role in readers[doc_id]
+    )
+
+
+def split_question(text: str, question: str) -> tuple[str, str]:
+    """Take the typed question off the end of our message. Everything else counts as document text."""
+    ending = f"Question: {without_tags(question)}"
+    return (text[: -len(ending)], question) if question and text.endswith(ending) else (text, "")
 
 
 def whole_files(text: str) -> list[str]:
@@ -80,8 +100,8 @@ def sections_to_send(chunks: list) -> list:
     return chunks
 
 
-def check(model: str, messages: list[dict], sections: list) -> None:
-    """Raise Blocked unless this call is allowed."""
+def check(model: str, messages: list[dict], sections: list, question: str = "", role: str = "") -> None:
+    """Raise Blocked unless this call is allowed. question is what the user typed, and role is who typed it."""
     if model not in config.OUTSIDE_MODELS:
         raise Blocked("the model is not approved")
     if not config.BIG_MODEL_URL.startswith("https://api.groq.com/"):
@@ -94,19 +114,21 @@ def check(model: str, messages: list[dict], sections: list) -> None:
         raise Blocked("the message has unexpected fields")
 
     text = "\n".join(message["content"] for message in messages)
-    secret, restricted_ids, _ = known_files()
-    if facts(text) & secret or any(doc_id in text.upper() for doc_id in restricted_ids):
+    text, typed = split_question(text, question)
+    if has_restricted_text(text) or (typed and has_restricted_text(typed, role)):
         raise Blocked("the message has restricted text")
     if whole_files(text):
         raise Blocked("the message has a whole file")
-    private = [os.getenv("BIG_MODEL_API_KEY", ""), *(config.demo_password(user) for user in config.DEMO_USERS)]
-    if any(value and value in text for value in private):
+    key = os.getenv("BIG_MODEL_API_KEY", "")
+    passwords = {user_role: config.demo_password(user) for user, user_role in config.DEMO_USERS.items()}
+    in_text, in_typed = [key, *passwords.values()], [key, passwords.get(role, "")]  # typed: only their own password
+    if any(value and value in text for value in in_text) or any(value and value in typed for value in in_typed):
         raise Blocked("the message has a password or key")
 
 
-def is_allowed(messages: list[dict], sections: list) -> bool:
+def is_allowed(messages: list[dict], sections: list, question: str = "", role: str = "") -> bool:
     try:
-        check(config.BIG_MODEL, messages, sections)
+        check(config.BIG_MODEL, messages, sections, question, role)
     except Blocked:
         return False
     return True
@@ -167,8 +189,9 @@ def to_outside_error(error: Exception) -> OutsideError:
 
 
 def outside_call(
-    model: str, messages: list[dict], schema: dict, sections: list, max_tokens: int, timeout: float, send=send
-) -> OutsideReply:
+    model: str, messages: list[dict], schema: dict, sections: list, max_tokens: int, timeout: float, send=send,
+    question: str = "", role: str = "",
+) -> OutsideReply:  # fmt: skip
     """Check the message, then send it. Nothing else in the project may call Groq."""
-    check(model, messages, sections)
+    check(model, messages, sections, question, role)
     return send(model, messages, schema, max_tokens, timeout)

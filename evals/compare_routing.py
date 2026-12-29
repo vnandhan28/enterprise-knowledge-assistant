@@ -38,7 +38,9 @@ def useful_chunks(row: dict) -> list[Chunk]:
 
 def may_leave(question: dict, row: dict) -> bool:
     sections = checkpoint.sections_to_send(useful_chunks(row))
-    return checkpoint.is_allowed(generate.build_messages(question["question"], sections), sections)
+    return checkpoint.is_allowed(
+        generate.build_messages(question["question"], sections), sections, question["question"], question["role"]
+    )
 
 
 def ask_big(questions: list[dict], small: dict) -> None:
@@ -56,7 +58,8 @@ def ask_big(questions: list[dict], small: dict) -> None:
         sections = checkpoint.sections_to_send(useful_chunks(small[question["id"]]))
         try:
             answer = generate.answer_question(
-                question["question"], sections, lambda m, s: gateway.call_big(m, s, sections)
+                question["question"], sections,
+                lambda m, s: gateway.call_big(m, s, sections, question["question"], question["role"]),
             )
         except checkpoint.OutsideError as error:  # no valid reply: the user would get the local answer
             answer = generate.Answer(config.NOT_FOUND_REPLY, [], False, sections, config.BIG_MODEL, note=str(error))

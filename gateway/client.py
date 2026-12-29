@@ -24,13 +24,15 @@ class Gateway:
         self.local, self.send, self.sleep = local, send, sleep
         self.cache = Cache()
 
-    def call_big(self, messages: list[dict], schema: dict, sections: list) -> generate.ModelReply:
+    def call_big(
+        self, messages: list[dict], schema: dict, sections: list, question: str = "", role: str = ""
+    ) -> generate.ModelReply:
         """Ask the bigger model. One retry, and only if the wait is short."""
         for attempt in (1, 2):
             try:
                 reply = checkpoint.outside_call(
                     config.BIG_MODEL, messages, schema, sections,
-                    config.BIG_MAX_TOKENS, config.BIG_TIMEOUT, self.send,
+                    config.BIG_MAX_TOKENS, config.BIG_TIMEOUT, self.send, question, role,
                 )  # fmt: skip
                 return generate.ModelReply(reply.text, config.BIG_MODEL, reply.tokens_in, reply.tokens_out)
             except checkpoint.OutsideError as error:
@@ -38,10 +40,10 @@ class Gateway:
                     raise
                 self.sleep(error.wait)
 
-    def plan(self, question: str, useful: list, mode: str) -> tuple[list[str], str]:
-        """Which models to try, in order, and why."""
+    def plan(self, question: str, useful: list, mode: str, role: str) -> tuple[list[str], str]:
+        """Which models to try, in order, and why. This may only depend on things that the user may know."""
         sections = checkpoint.sections_to_send(useful)
-        if not checkpoint.is_allowed(generate.build_messages(question, sections), sections):
+        if not checkpoint.is_allowed(generate.build_messages(question, sections), sections, question, role):
             return ["local"], "must stay local"
         if not config.USE_BIG_MODEL or mode == "local":
             return ["local"], "bigger model is off"
@@ -54,7 +56,7 @@ class Gateway:
         if not useful:
             return generate.answer_question(question, chunks, self.local)  # gives the standard reply, without a model
 
-        order, reason = self.plan(question, useful, mode or config.ROUTING)
+        order, reason = self.plan(question, useful, mode or config.ROUTING, role)
         may_cache = reason != "must stay local"
         settings = [order, config.LOCAL_MODEL, config.BIG_MODEL, generate.INSTRUCTIONS, config.search_settings()]
         key = cache_key(question, role, index_version, settings)
@@ -68,7 +70,7 @@ class Gateway:
                 if name == "big":
                     sections = checkpoint.sections_to_send(useful)
                     result = generate.answer_question(
-                        question, sections, lambda messages, schema: self.call_big(messages, schema, sections)
+                        question, sections, lambda m, s: self.call_big(m, s, sections, question, role)
                     )
                 else:
                     result = generate.answer_question(question, useful, self.local)
