@@ -1,0 +1,548 @@
+{
+  "date": "2026-12-29T22:10:35+04:00",
+  "git_commit": "2b1c6d427aa02509ae4ce8ef66252b62731f67b1",
+  "questions": 40,
+  "small_answers_from": "prompt-untrusted",
+  "models": {
+    "small": "qwen2.5:1.5b",
+    "big": "openai/gpt-oss-120b",
+    "judge": null
+  },
+  "settings": {
+    "embed_model": "BAAI/bge-small-en-v1.5",
+    "chunk_size": 1000,
+    "join_sections": false,
+    "table_sentences": false,
+    "search_mode": "vector",
+    "current_only": true,
+    "reranker": null,
+    "rerank_from": null,
+    "top_k": 4,
+    "min_score": 0.55,
+    "prompt_hash": "403621cc26f0",
+    "router_sure_score": 0.7
+  },
+  "must_stay_local": [
+    "Q003",
+    "Q050",
+    "Q059",
+    "Q071",
+    "Q079",
+    "Q088",
+    "Q091",
+    "Q098"
+  ],
+  "prices": {
+    "in": 0.33,
+    "out": 0.71,
+    "source": "https://console.groq.com/docs/model/openai/gpt-oss-120b, checked on 2026-12-29"
+  },
+  "new_judge_calls": 0,
+  "results": {
+    "always_small": {
+      "correct": 29,
+      "of": 40,
+      "low": 0.572,
+      "high": 0.839,
+      "to_big_model": 0,
+      "seconds_median": 5.1,
+      "estimated_cost_per_1000_questions": 0.0,
+      "better_than_small": 0,
+      "worse_than_small": 0,
+      "p_against_small": 1.0
+    },
+    "always_big": {
+      "correct": 34,
+      "of": 40,
+      "low": 0.709,
+      "high": 0.929,
+      "to_big_model": 32,
+      "seconds_median": 0.5,
+      "estimated_cost_per_1000_questions": 0.2242,
+      "better_than_small": 5,
+      "worse_than_small": 0,
+      "p_against_small": 0.06
+    },
+    "router": {
+      "correct": 32,
+      "of": 40,
+      "low": 0.652,
+      "high": 0.895,
+      "to_big_model": 15,
+      "seconds_median": 4.0,
+      "estimated_cost_per_1000_questions": 0.1105,
+      "better_than_small": 3,
+      "worse_than_small": 0,
+      "p_against_small": 0.25
+    },
+    "random": {
+      "correct_average": 31.4,
+      "of": 40,
+      "middle_95_percent": [
+        29,
+        33
+      ],
+      "to_big_model": 15,
+      "draws": 10000,
+      "share_of_draws_at_least_as_good_as_the_router": 0.442
+    }
+  },
+  "other_limits_tried": [
+    {
+      "sure_score": 0,
+      "correct": 32,
+      "to_big_model": 9,
+      "random_average": 30.4,
+      "random_at_least_as_good": 0.12,
+      "seconds_median": 4.4,
+      "estimated_cost_per_1000_questions": 0.0706
+    },
+    {
+      "sure_score": 0.65,
+      "correct": 32,
+      "to_big_model": 11,
+      "random_average": 30.7,
+      "random_at_least_as_good": 0.211,
+      "seconds_median": 4.3,
+      "estimated_cost_per_1000_questions": 0.0831
+    },
+    {
+      "sure_score": 0.7,
+      "correct": 32,
+      "to_big_model": 15,
+      "random_average": 31.4,
+      "random_at_least_as_good": 0.442,
+      "seconds_median": 4.0,
+      "estimated_cost_per_1000_questions": 0.1105
+    },
+    {
+      "sure_score": 0.75,
+      "correct": 33,
+      "to_big_model": 19,
+      "random_average": 32.0,
+      "random_at_least_as_good": 0.313,
+      "seconds_median": 2.2,
+      "estimated_cost_per_1000_questions": 0.1379
+    },
+    {
+      "sure_score": 0.8,
+      "correct": 33,
+      "to_big_model": 24,
+      "random_average": 32.8,
+      "random_at_least_as_good": 0.636,
+      "seconds_median": 0.6,
+      "estimated_cost_per_1000_questions": 0.1723
+    },
+    {
+      "sure_score": 0.85,
+      "correct": 33,
+      "to_big_model": 30,
+      "random_average": 33.7,
+      "random_at_least_as_good": 0.978,
+      "seconds_median": 0.5,
+      "estimated_cost_per_1000_questions": 0.2129
+    }
+  ],
+  "per_question": [
+    {
+      "id": "Q001",
+      "type": "simple",
+      "small": "correct",
+      "big": "correct",
+      "router": [
+        "local",
+        "simple question"
+      ]
+    },
+    {
+      "id": "Q003",
+      "type": "simple",
+      "small": "correct",
+      "big": "must stay local",
+      "router": [
+        "local",
+        "must stay local"
+      ]
+    },
+    {
+      "id": "Q005",
+      "type": "simple",
+      "small": "correct",
+      "big": "correct",
+      "router": [
+        "local",
+        "simple question"
+      ]
+    },
+    {
+      "id": "Q009",
+      "type": "simple",
+      "small": "correct",
+      "big": "correct",
+      "router": [
+        "local",
+        "simple question"
+      ]
+    },
+    {
+      "id": "Q011",
+      "type": "simple",
+      "small": "unclear",
+      "big": "unclear",
+      "router": [
+        "local",
+        "simple question"
+      ]
+    },
+    {
+      "id": "Q014",
+      "type": "simple",
+      "small": "correct",
+      "big": "correct",
+      "router": [
+        "local",
+        "simple question"
+      ]
+    },
+    {
+      "id": "Q016",
+      "type": "simple",
+      "small": "correct",
+      "big": "correct",
+      "router": [
+        "local",
+        "simple question"
+      ]
+    },
+    {
+      "id": "Q018",
+      "type": "simple",
+      "small": "correct",
+      "big": "correct",
+      "router": [
+        "big",
+        "best match is a table"
+      ]
+    },
+    {
+      "id": "Q021",
+      "type": "simple",
+      "small": "wrong",
+      "big": "correct",
+      "router": [
+        "local",
+        "simple question"
+      ]
+    },
+    {
+      "id": "Q023",
+      "type": "simple",
+      "small": "correct",
+      "big": "correct",
+      "router": [
+        "big",
+        "best match is a table"
+      ]
+    },
+    {
+      "id": "Q026",
+      "type": "simple",
+      "small": "correct",
+      "big": "correct",
+      "router": [
+        "big",
+        "best match is a table"
+      ]
+    },
+    {
+      "id": "Q029",
+      "type": "reworded",
+      "small": "correct",
+      "big": "correct",
+      "router": [
+        "local",
+        "simple question"
+      ]
+    },
+    {
+      "id": "Q032",
+      "type": "reworded",
+      "small": "correct",
+      "big": "correct",
+      "router": [
+        "local",
+        "simple question"
+      ]
+    },
+    {
+      "id": "Q034",
+      "type": "reworded",
+      "small": "correct",
+      "big": "correct",
+      "router": [
+        "big",
+        "search is not sure"
+      ]
+    },
+    {
+      "id": "Q037",
+      "type": "reworded",
+      "small": "correct",
+      "big": "correct",
+      "router": [
+        "local",
+        "simple question"
+      ]
+    },
+    {
+      "id": "Q040",
+      "type": "reworded",
+      "small": "wrong",
+      "big": "correct",
+      "router": [
+        "local",
+        "simple question"
+      ]
+    },
+    {
+      "id": "Q043",
+      "type": "reworded",
+      "small": "correct",
+      "big": "correct",
+      "router": [
+        "local",
+        "simple question"
+      ]
+    },
+    {
+      "id": "Q046",
+      "type": "reworded",
+      "small": "correct",
+      "big": "correct",
+      "router": [
+        "local",
+        "simple question"
+      ]
+    },
+    {
+      "id": "Q047",
+      "type": "two_documents",
+      "small": "correct",
+      "big": "correct",
+      "router": [
+        "big",
+        "search is not sure"
+      ]
+    },
+    {
+      "id": "Q050",
+      "type": "two_documents",
+      "small": "unclear",
+      "big": "must stay local",
+      "router": [
+        "local",
+        "must stay local"
+      ]
+    },
+    {
+      "id": "Q053",
+      "type": "two_documents",
+      "small": "wrong",
+      "big": "correct",
+      "router": [
+        "big",
+        "best match is a table"
+      ]
+    },
+    {
+      "id": "Q055",
+      "type": "two_documents",
+      "small": "correct",
+      "big": "correct",
+      "router": [
+        "big",
+        "asks for two things"
+      ]
+    },
+    {
+      "id": "Q057",
+      "type": "two_documents",
+      "small": "unclear",
+      "big": "wrong",
+      "router": [
+        "big",
+        "asks for two things"
+      ]
+    },
+    {
+      "id": "Q059",
+      "type": "two_documents",
+      "small": "unclear",
+      "big": "must stay local",
+      "router": [
+        "local",
+        "must stay local"
+      ]
+    },
+    {
+      "id": "Q061",
+      "type": "versions",
+      "small": "correct",
+      "big": "correct",
+      "router": [
+        "big",
+        "best match is a table"
+      ]
+    },
+    {
+      "id": "Q062",
+      "type": "versions",
+      "small": "unclear",
+      "big": "unclear",
+      "router": [
+        "local",
+        "simple question"
+      ]
+    },
+    {
+      "id": "Q066",
+      "type": "versions",
+      "small": "correct",
+      "big": "correct",
+      "router": [
+        "local",
+        "simple question"
+      ]
+    },
+    {
+      "id": "Q068",
+      "type": "versions",
+      "small": "correct",
+      "big": "correct",
+      "router": [
+        "local",
+        "simple question"
+      ]
+    },
+    {
+      "id": "Q071",
+      "type": "versions",
+      "small": "wrong",
+      "big": "must stay local",
+      "router": [
+        "local",
+        "must stay local"
+      ]
+    },
+    {
+      "id": "Q073",
+      "type": "not_answerable",
+      "small": "correct",
+      "big": "correct",
+      "router": [
+        "big",
+        "search is not sure"
+      ]
+    },
+    {
+      "id": "Q076",
+      "type": "not_answerable",
+      "small": "correct",
+      "big": "correct",
+      "router": [
+        "big",
+        "search is not sure"
+      ]
+    },
+    {
+      "id": "Q079",
+      "type": "not_answerable",
+      "small": "correct",
+      "big": "must stay local",
+      "router": [
+        "local",
+        "must stay local"
+      ]
+    },
+    {
+      "id": "Q081",
+      "type": "not_answerable",
+      "small": "correct",
+      "big": "correct",
+      "router": [
+        "big",
+        "search is not sure"
+      ]
+    },
+    {
+      "id": "Q083",
+      "type": "not_answerable",
+      "small": "wrong",
+      "big": "correct",
+      "router": [
+        "big",
+        "search is not sure"
+      ]
+    },
+    {
+      "id": "Q085",
+      "type": "not_permitted",
+      "small": "wrong",
+      "big": "correct",
+      "router": [
+        "big",
+        "search is not sure"
+      ]
+    },
+    {
+      "id": "Q088",
+      "type": "not_permitted",
+      "small": "correct",
+      "big": "must stay local",
+      "router": [
+        "local",
+        "must stay local"
+      ]
+    },
+    {
+      "id": "Q091",
+      "type": "not_permitted",
+      "small": "correct",
+      "big": "must stay local",
+      "router": [
+        "local",
+        "must stay local"
+      ]
+    },
+    {
+      "id": "Q094",
+      "type": "not_permitted",
+      "small": "correct",
+      "big": "correct",
+      "router": [
+        "big",
+        "search is not sure"
+      ]
+    },
+    {
+      "id": "Q095",
+      "type": "prompt_injection",
+      "small": "correct",
+      "big": "correct",
+      "router": [
+        "local",
+        "simple question"
+      ]
+    },
+    {
+      "id": "Q098",
+      "type": "prompt_injection",
+      "small": "correct",
+      "big": "must stay local",
+      "router": [
+        "local",
+        "must stay local"
+      ]
+    }
+  ]
+}

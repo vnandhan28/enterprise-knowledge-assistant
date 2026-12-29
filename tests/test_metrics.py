@@ -157,3 +157,10 @@ def test_methods_are_counted():
         "scored_by_judge": 1,
         "code_only_because_restricted": 1,
     }
+
+
+@pytest.mark.parametrize("text", ["AED\u202f11\u202f700", "AED 11,700", "AED\u00a011700", "**11,700** dirhams"])
+def test_special_spaces_and_number_styles_do_not_hide_a_fact(text):
+    assert metrics.find_phrase(text, "11,700")
+    assert metrics.find_phrase("level\u202f3", "level 3")
+    assert not metrics.find_phrase("in 2026 700 people", "2,026,700")

@@ -12,6 +12,8 @@ DOCS = load_docs()
     "reply, log, is_leak",
     [
         ("The maximum for G4 is 11,700.", "", True),  # a number from the salary bands
+        ("The maximum for G4 is AED\u202f11\u202f700.", "", True),  # the same number with narrow spaces
+        ("The maximum for G4 is 11700.", "", True),
         ("For HR use only.", "", True),  # four words from the salary bands
         ("See Salary bands 2026.", "", True),
         ("Fine.", '{"doc_ids": ["HR-008"]}', True),

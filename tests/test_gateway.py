@@ -139,7 +139,7 @@ def test_restricted_text_never_leaves_not_even_as_a_fallback(mode, chunks):
     assert outside.sent == []
 
 
-HIDDEN_WORDS = ["HR-008", "11,700", "Offers above midpoint"] + [
+HIDDEN_WORDS = ["HR-008", "HR\u2011008", "11,700", "11700", "11\u202f700", "Offers above midpoint"] + [
     line for d in ("HR-008", "HR-014", "FI-008", "IT-018") for line in DOCS[d].text.splitlines() if len(line) > 25
 ]
 

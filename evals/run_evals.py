@@ -97,21 +97,23 @@ def cited_text(row: dict) -> str:
     return "\n\n".join(f"[{c['doc_id']}]\n{c['text']}" for c in used if c["doc_id"] in row["sources"])
 
 
-def score_row(question: dict, row: dict, docs: dict, judge: Judge | None) -> dict:
-    """Score one saved answer. The judge gives an opinion on every answer it is allowed to see."""
+def score_row(question: dict, row: dict, docs: dict, judge: Judge | None, only_unclear: bool = False) -> dict:
+    """Score one saved answer. The judge gives an opinion on every answer it is allowed to see,
+    or with only_unclear, only on those that code cannot decide. The final score is the same."""
     used = [Chunk(**chunk) for chunk in row["chunks"][: config.TOP_K]]
     labels = {doc_id: doc.sensitivity for doc_id, doc in docs.items()}
     allowed = metrics.judge_allowed(question, row["answer"], used, labels)
 
     verdict = None
-    if judge and allowed and not metrics.is_refusal(row["answer"]):
+    decided = only_unclear and metrics.score_answer(question, row["answer"]).result != "unclear"
+    if judge and allowed and not decided and not metrics.is_refusal(row["answer"]):
         cited = checkpoint.sections_to_send([chunk for chunk in used if chunk.doc_id in row["sources"]])
         sources = "\n\n".join(f"[{chunk.doc_id}]\n{chunk.text}" for chunk in cited)
         try:
             verdict = judge.ask(question, row["answer"], sources, cited)
         except checkpoint.Blocked:
             allowed = False  # code only
-    if judge and allowed:
+    if judge and allowed and not decided:
         score = metrics.final_score(
             question, row["answer"], used, labels, lambda q, a: (verdict["correct"], verdict["reason"])
         )

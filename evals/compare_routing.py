@@ -29,6 +29,7 @@ from rag.retrieve import Chunk
 
 FOLDER = config.RESULTS_DIR / "routing"
 DRAWS = 10_000
+LIMITS = (0, 0.65, 0.70, 0.75, 0.80, 0.85)  # below this search score, the router asks the bigger model
 
 
 def useful_chunks(row: dict) -> list[Chunk]:
@@ -134,7 +135,7 @@ def main() -> int:
             for question in questions:
                 if question["id"] in rows:
                     row = rows[question["id"]]
-                    score = score_row(question, row, docs, judge)
+                    score = score_row(question, row, docs, judge, only_unclear=True)
                     model = config.BIG_MODEL if name == "big" else config.LOCAL_MODEL
                     score |= {"correct": score["result"] == "correct"}
                     score["cost"] = costs.estimate(model, row["tokens_in"], row["tokens_out"])
@@ -143,8 +144,16 @@ def main() -> int:
         print(f"STOPPED: {stop} Verdicts so far are saved. Run the same command again later.")
         return 2
 
-    choices = {q["id"]: router.choose(q["question"], useful_chunks(small_rows[q["id"]])) for q in questions if q["id"] in eligible}
-    routed = {key for key, (model, _) in choices.items() if model == "big"}
+    def route(sure_score: float) -> dict:
+        may_go = [q for q in questions if q["id"] in eligible]
+        return {q["id"]: router.choose(q["question"], useful_chunks(small_rows[q["id"]]), sure_score) for q in may_go}
+
+    def score_limit(sure_score: float) -> dict:
+        routed = {key for key, (model, _) in route(sure_score).items() if model == "big"}
+        return compare(scored["small"], scored["big"], routed)
+
+    choices = route(config.ROUTER_SURE_SCORE)
+    limits = {limit: score_limit(limit) for limit in LIMITS}
     write_json(FOLDER / "comparison.json", {
         "date": datetime.now().astimezone().isoformat(timespec="seconds"),
         "git_commit": git("rev-parse", "HEAD"),
@@ -154,7 +163,17 @@ def main() -> int:
         "must_stay_local": sorted(set(small_rows) - eligible),
         "prices": {"in": config.BIG_PRICE_IN, "out": config.BIG_PRICE_OUT, "source": config.PRICE_SOURCE},
         "new_judge_calls": judge.calls if judge else 0,
-        "results": compare(scored["small"], scored["big"], routed),
+        "results": score_limit(config.ROUTER_SURE_SCORE),
+        "other_limits_tried": [
+            {
+                "sure_score": limit, "correct": r["router"]["correct"], "to_big_model": r["router"]["to_big_model"],
+                "random_average": r["random"]["correct_average"], "random_at_least_as_good":
+                r["random"]["share_of_draws_at_least_as_good_as_the_router"],
+                "seconds_median": r["router"]["seconds_median"],
+                "estimated_cost_per_1000_questions": r["router"]["estimated_cost_per_1000_questions"],
+            }
+            for limit, r in limits.items()
+        ],
         "per_question": [
             {
                 "id": q["id"], "type": q["type"], "small": scored["small"][q["id"]]["result"],

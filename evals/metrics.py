@@ -11,6 +11,7 @@ import re
 from dataclasses import dataclass
 
 from app import config
+from rag.generate import plain_characters
 
 # Words right before a phrase that reject it: "not business", "instead of AED 150".
 REJECTED = r"(?:\bnot|n't|\bno longer|\bnever|\brather than|\binstead of)(?: (?:in|the|a|an|for|just|aed|up to|be))*\s*$"
@@ -34,7 +35,7 @@ class Score:
 
 def normalise(text: str) -> str:
     """Make different ways of writing the same thing look the same."""
-    text = text.lower().replace("\u2019", "'").replace("\u00a0", " ").replace("*", "")
+    text = plain_characters(text).lower().replace("*", "")
     text = re.sub(r"\s*%", " percent", text)
     text = re.sub(r"\baed\s*(?=\d)", "aed ", text)
     text = re.sub(r"(?<=\d)(?=(?:km|kg|days?|hours?|am|pm|percent)\b)", " ", text)  # 25kg -> 25 kg

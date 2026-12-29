@@ -18,7 +18,7 @@ from functools import lru_cache
 
 from app import config
 from rag.documents import document_paths, load_document
-from rag.generate import without_tags
+from rag.generate import plain_characters, without_tags
 from rag.ingest import split_by_heading
 
 SAFE_LABELS = ("public", "internal")
@@ -44,7 +44,7 @@ class OutsideReply:
 
 
 def words(text: str) -> list[str]:
-    return re.findall(r"\d+(?:[.,:]\d+)*|[^\W\d]+", text.lower())
+    return re.findall(r"\d+(?:[.,:]\d+)*|[^\W\d]+", plain_characters(text).lower())
 
 
 def facts(text: str) -> set[str]:
@@ -72,9 +72,9 @@ def known_files() -> tuple[dict[str, set[str]], dict[str, list[str]], dict[str, 
 def has_restricted_text(text: str, role: str | None = None) -> bool:
     """Does the text say something that only restricted documents say? With a role: only those it may read."""
     secret, readers, _ = known_files()
-    found = facts(text)
+    found, capitals = facts(text), plain_characters(text).upper()
     return any(
-        found & secret[doc_id] or doc_id in text.upper() for doc_id in secret if role is None or role in readers[doc_id]
+        found & secret[doc_id] or doc_id in capitals for doc_id in secret if role is None or role in readers[doc_id]
     )
 
 

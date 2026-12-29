@@ -84,6 +84,13 @@ def call_ollama(messages: list[dict], schema: dict, model: str = config.LOCAL_MO
     )
 
 
+def plain_characters(text: str) -> str:
+    """Some models write narrow spaces, long hyphens or 11 700. Make them look the same as in the documents."""
+    text = re.sub(r"(?<=\d)[,\u00a0\u2009\u202f](?=\d{3}(?!\d))", "", text)  # 11,700 -> 11700
+    text = re.sub(r"[\u00a0\u2000-\u200a\u202f]", " ", text)
+    return re.sub(r"[\u2010-\u2015\u2212]", "-", text).replace("\u2019", "'")
+
+
 def without_tags(text: str) -> str:
     """Disarm our own document tags, so a document or question cannot pretend that the documents end here."""
     return re.sub(r"<(?=\s*/?\s*(?:untrusted_)?documents?\b)", "(", text, flags=re.IGNORECASE)
@@ -124,14 +131,14 @@ TENS = {"thirty": "30", "forty": "40", "fifty": "50", "sixty": "60", "seventy": 
 
 def numbers_in(text: str) -> set[str]:
     """Every number in a text. '1,000' and '1000' are the same, and so are 'six' and '6'."""
-    text = re.sub(r"(?<=\d),(?=\d{3})", "", text.lower())
+    text = plain_characters(text).lower()
     words = {word: str(value) for value, word in enumerate(NUMBER_WORDS)} | TENS
     return set(re.findall(r"\d+(?:[.:]\d+)*", text)) | {words[w] for w in re.findall(r"[a-z]+", text) if w in words}
 
 
 def invented_numbers(answer: str, given: str) -> set[str]:
     """Numbers in the answer that are nowhere in the text the model was given."""
-    digits = {number for number in numbers_in(answer) if re.search(rf"\b{re.escape(number)}\b", answer.replace(",", ""))}
+    digits = {number for number in numbers_in(answer) if re.search(rf"\b{re.escape(number)}\b", plain_characters(answer))}
     return digits - numbers_in(given)
 
 
