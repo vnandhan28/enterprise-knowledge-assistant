@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-29T22:11:56+04:00",
-  "git_commit": "e87df5e8660d99efff41597c2e8cf4a9d9acf59e",
+  "date": "2026-12-29T22:12:18+04:00",
+  "git_commit": "feb54b5e2b153886ed2c3217fc9d7e67a0bcb66f",
   "questions": 40,
   "small_answers_from": "prompt-untrusted",
   "models": {
@@ -20,7 +20,7 @@
     "top_k": 4,
     "min_score": 0.55,
     "prompt_hash": "403621cc26f0",
-    "router_sure_score": 0.7
+    "router_sure_score": 0.75
   },
   "must_stay_local": [
     "Q003",
@@ -37,7 +37,7 @@
     "out": 0.71,
     "source": "https://console.groq.com/docs/model/openai/gpt-oss-120b, checked on 2026-12-29"
   },
-  "new_judge_calls": 3,
+  "new_judge_calls": 0,
   "results": {
     "always_small": {
       "correct": 29,
@@ -64,27 +64,27 @@
       "p_against_small": 0.06
     },
     "router": {
-      "correct": 32,
+      "correct": 33,
       "of": 40,
-      "low": 0.652,
-      "high": 0.895,
-      "to_big_model": 15,
-      "seconds_median": 4.0,
-      "estimated_cost_per_1000_questions": 0.1105,
-      "better_than_small": 3,
+      "low": 0.68,
+      "high": 0.913,
+      "to_big_model": 19,
+      "seconds_median": 2.2,
+      "estimated_cost_per_1000_questions": 0.1379,
+      "better_than_small": 4,
       "worse_than_small": 0,
-      "p_against_small": 0.25
+      "p_against_small": 0.12
     },
     "random": {
-      "correct_average": 31.4,
+      "correct_average": 32.0,
       "of": 40,
       "middle_95_percent": [
-        29,
-        33
+        30,
+        34
       ],
-      "to_big_model": 15,
+      "to_big_model": 19,
       "draws": 10000,
-      "share_of_draws_at_least_as_good_as_the_router": 0.442
+      "share_of_draws_at_least_as_good_as_the_router": 0.313
     }
   },
   "other_limits_tried": [
@@ -170,8 +170,8 @@
       "small": "correct",
       "big": "correct",
       "router": [
-        "local",
-        "simple question"
+        "big",
+        "search is not sure"
       ]
     },
     {
@@ -260,8 +260,8 @@
       "small": "correct",
       "big": "correct",
       "router": [
-        "local",
-        "simple question"
+        "big",
+        "search is not sure"
       ]
     },
     {
@@ -300,8 +300,8 @@
       "small": "wrong",
       "big": "correct",
       "router": [
-        "local",
-        "simple question"
+        "big",
+        "search is not sure"
       ]
     },
     {
@@ -310,8 +310,8 @@
       "small": "correct",
       "big": "correct",
       "router": [
-        "local",
-        "simple question"
+        "big",
+        "search is not sure"
       ]
     },
     {
@@ -351,7 +351,7 @@
       "big": "correct",
       "router": [
         "big",
-        "best match is a table"
+        "search is not sure"
       ]
     },
     {

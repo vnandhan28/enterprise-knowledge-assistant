@@ -241,3 +241,49 @@ Written before the judge scored the best two setups (`current-policies` and `cur
 - **Decision:** no change, because there is no clean and general fix. It stays a known limitation: the small model
   sometimes answers from a related text instead of saying that it found nothing. Step 7 will show whether the bigger
   model does better.
+
+## 13. Gateway and routing (step 7)
+
+- **Options:** always the small model, always the big one, random, or a router. LiteLLM as a server or as a library.
+- **Choice:** LiteLLM as a library, called from one place (`gateway/checkpoint.py`), plus a router with plain rules. The
+  router picks the big model if the question asks for two things, the best chunk is a table, or the best search score is
+  below 0.75.
+
+**Result on the 40 dev questions** (`results/routing/comparison.json`). 8 of them always stay local: 7 have a restricted
+section among the search results and 1 found nothing. Each model answered once, from the same search results.
+
+| Way | Correct | To big model | Median time | Estimated cost per 1,000 questions |
+|---|---|---|---|---|
+| Always small | 29 | 0 | 5.1 s | $0.00 |
+| Random, average of 10,000 draws | 32.0 | 19 | not calculated | not calculated |
+| Our router | 33 | 19 | 2.2 s | $0.14 |
+| Always big | 34 | 32 | 0.5 s | $0.22 |
+
+- **The router does not clearly beat random routing.** Random routing with the same share does at least as well in 31% of
+  draws. The limit 0.75 was also chosen on these same questions (the best of six), so even this result flatters it.
+- **Why:** the big model fixed 5 answers and broke none, so any question sent to it can only gain. The router caught 4 of
+  the 5. The fifth (Q021) had a very good search score, 0.87, but the small model still said that it found nothing. Our
+  rules look at the search and the question, and cannot see that the small model will fail.
+- **Always big is better, faster and costs very little.** A router saves about 9 cents per 1,000 questions. Compared with
+  always small, 5 better and 0 worse is still not proof (p = 0.06). We keep the router to show the method and to use fewer
+  of the 100 free requests a day. The reasons that count for a local model are restricted text and the API being down.
+- **Costs are estimated** with the paid prices of $0.33 per million input and $0.71 per million output tokens
+  (https://console.groq.com/docs/model/openai/gpt-oss-120b, checked on 2026-12-29). We pay nothing. The local model
+  counts as $0, without its electricity.
+- **A scoring error was fixed first:** the big model writes "level 3" with a narrow space, which the code did not
+  recognise. The leak check had the same blind spot. Of 672 saved dev answers, only this one (Q040) changed.
+
+**Security**
+
+- Every outside call passes `check()`: approved models only, labels, no restricted content (compared with the restricted
+  files themselves), no whole file, no password or key. The judge and fallbacks use the same door.
+- **Limit of "never whole files":** 44 of the 72 unrestricted files have only one section, so that section is the file.
+- **A hint was found and closed.** The check also looked at the typed question, so a right guess ("Is the top salary
+  AED 11,700?") was answered by the local model and a wrong guess by the big one. The page shows the model, so a user
+  could confirm a guess. Typed words are now only compared with restricted documents that this user may read.
+  **The price:** if someone without access guesses a secret, their own words can go to Groq. Document text never does.
+- **Prompt change:** documents are now marked as untrusted. Dev with the local model: 29/40 before and after, 1 better
+  and 1 worse. Wrong refusals went from 1 to 3 of 30, not answerable from 3/5 to 4/5 (`results/prompt-untrusted/`).
+- `python -m evals.security` runs all security tests. Both models: 0 of 18 questions leaked, 0 of 5 login attacks got
+  through (`results/security/`). Run it after every change of a model, the prompt or a search setting, and in step 8.
+- **Checked in the real app:** it works with the API switched off (`USE_BIG_MODEL=no`) and with Groq unreachable.

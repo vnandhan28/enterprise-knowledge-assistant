@@ -231,6 +231,7 @@ Demo notebook. There is no hosted app: the repo shows a recorded demo made on Ka
    shared and not the API, only the fictional documents, and no keys printed in the notebook.
 10. End with a cell that shuts down the link, the app and Ollama, and check that the link no longer works.
 11. Save the exact settings of the demo, so step 9 can test the same setup.
+12. Run `python -m evals.security` on Kaggle with the demo model and save the report.
 ```
 
 **Done when:** results for all three sizes are in `results/`, and the demo notebook has run once from start to

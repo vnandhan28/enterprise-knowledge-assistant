@@ -113,6 +113,7 @@ tests/
 - All settings live in `app/config.py`.
 - Commit after each working step with a clear message. Ask me before every push.
 - Tests must run without Ollama, a GPU or internet. Use fakes for the models.
+- Run `python -m evals.security` after every change of a model, the prompt or a search setting.
 - Record each important choice in `docs/decisions.md`: the options, the choice, the reason, the evidence.
 
 ## Out of scope
@@ -130,7 +131,7 @@ Update this list at the end of each step. Also update `progress.md` (short hando
 - [x] 4 Evals
 - [x] 5 Better search
 - [x] 6 Access control
-- [ ] 7 Gateway and routing
+- [x] 7 Gateway and routing
 - [ ] 8 Kaggle comparison and demo notebook
 - [ ] 9 Final results and README
 - [ ] 10 Release and resume
