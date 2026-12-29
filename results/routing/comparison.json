@@ -1,12 +1,12 @@
 {
-  "date": "2026-12-29T22:10:35+04:00",
-  "git_commit": "2b1c6d427aa02509ae4ce8ef66252b62731f67b1",
+  "date": "2026-12-29T22:11:56+04:00",
+  "git_commit": "e87df5e8660d99efff41597c2e8cf4a9d9acf59e",
   "questions": 40,
   "small_answers_from": "prompt-untrusted",
   "models": {
     "small": "qwen2.5:1.5b",
     "big": "openai/gpt-oss-120b",
-    "judge": null
+    "judge": "qwen/qwen3.8-27b"
   },
   "settings": {
     "embed_model": "BAAI/bge-small-en-v1.5",
@@ -37,7 +37,7 @@
     "out": 0.71,
     "source": "https://console.groq.com/docs/model/openai/gpt-oss-120b, checked on 2026-12-29"
   },
-  "new_judge_calls": 0,
+  "new_judge_calls": 3,
   "results": {
     "always_small": {
       "correct": 29,
@@ -187,8 +187,8 @@
     {
       "id": "Q011",
       "type": "simple",
-      "small": "unclear",
-      "big": "unclear",
+      "small": "wrong",
+      "big": "wrong",
       "router": [
         "local",
         "simple question"
@@ -337,7 +337,7 @@
     {
       "id": "Q050",
       "type": "two_documents",
-      "small": "unclear",
+      "small": "wrong",
       "big": "must stay local",
       "router": [
         "local",
@@ -367,7 +367,7 @@
     {
       "id": "Q057",
       "type": "two_documents",
-      "small": "unclear",
+      "small": "wrong",
       "big": "wrong",
       "router": [
         "big",
@@ -377,7 +377,7 @@
     {
       "id": "Q059",
       "type": "two_documents",
-      "small": "unclear",
+      "small": "wrong",
       "big": "must stay local",
       "router": [
         "local",
@@ -397,8 +397,8 @@
     {
       "id": "Q062",
       "type": "versions",
-      "small": "unclear",
-      "big": "unclear",
+      "small": "wrong",
+      "big": "wrong",
       "router": [
         "local",
         "simple question"

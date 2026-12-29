@@ -73,7 +73,7 @@ JUDGE_PAUSE = 30  # seconds between calls, to stay under that limit
 OUTSIDE_MODELS = (BIG_MODEL, JUDGE_MODEL)  # the only models that may ever get text from this project
 USE_BIG_MODEL = os.getenv("USE_BIG_MODEL", "yes").lower() != "no"  # "no" keeps every question on this machine
 ROUTING = "routed"  # "local", "big" or "routed". Restricted text always stays local.
-ROUTER_SURE_SCORE = 0.70  # below this, the search is not sure. First guess, set with the dev questions.
+ROUTER_SURE_SCORE = 0.75  # below this, the search is not sure. Best of six limits on the dev questions, see decision 13.
 BIG_TIMEOUT = 30  # seconds
 BIG_MAX_TOKENS = 1000  # includes its hidden reasoning
 BIG_REASONING = "low"
